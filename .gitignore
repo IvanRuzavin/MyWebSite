@@ -1,0 +1,7 @@
+# personal data that must not be published
+private/
+# local CV builds (the public CV lives in public/cv/)
+out/
+__pycache__/
+.firebase/
+*.log

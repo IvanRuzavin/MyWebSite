@@ -1,0 +1,44 @@
+name: Deploy to Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * *"   # daily: refresh vendor numbers from core_packages
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FIREBASE_PROJECT: ivanruzavin-super   # must match .firebaserc
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh vendor data from core_packages
+        run: |
+          git clone --filter=blob:none --no-checkout --depth 1 \
+            https://github.com/MikroElektronika/core_packages.git "$RUNNER_TEMP/core_packages"
+          python tools/update_vendors.py "$RUNNER_TEMP/core_packages"
+
+      - name: Commit vendor data if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/vendors.json
+          git diff --cached --quiet || { git commit -m "Refresh vendor data"; git push; }
+
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ env.FIREBASE_PROJECT }}
+          channelId: live

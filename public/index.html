@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ivan Ruzavin — Embedded Software Engineer</title>
+  <meta name="description" content="Embedded software engineer at MikroE: MCU bring-up and SDK infrastructure across 22 vendors and 8 architectures. C, Rust, Python.">
+  <meta name="theme-color" content="#0D1117">
+  <meta property="og:title" content="Ivan Ruzavin — Embedded Software Engineer">
+  <meta property="og:description" content="One SDK, 22 MCU vendors, 8 architectures. Startup code, linker scripts, CMake, CI, Rust.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/photo.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='7' width='18' height='18' rx='3' fill='%230D1117' stroke='%23CCEF00' stroke-width='2'/%3E%3Cg stroke='%23CCEF00' stroke-width='2'%3E%3Cpath d='M11 3v4M16 3v4M21 3v4M11 25v4M16 25v4M21 25v4M3 11h4M3 16h4M3 21h4M25 11h4M25 16h4M25 21h4'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // theme before first paint: saved choice, else the OS preference
+    (function () {
+      var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+
+<!-- Boot intro: power on the board, watch the UART log, then the site "boots" -->
+<div id="boot" class="boot" role="dialog" aria-label="Intro">
+  <div class="boot-inner">
+    <div class="board" aria-hidden="true">
+      <div class="board-holes"><i></i><i></i><i></i><i></i></div>
+      <div class="board-mcu"><span>IVAN</span><small>RUZAVIN</small></div>
+      <div class="board-led" id="boot-led"></div>
+      <div class="board-header"></div>
+      <div class="board-label">DEV BOARD · REV 2026</div>
+    </div>
+    <button id="boot-power" class="boot-power"><span class="boot-switch"><span></span></span>Power on</button>
+    <pre id="boot-log" class="boot-log" aria-live="polite"></pre>
+  </div>
+  <button id="boot-skip" class="boot-skip">skip intro →</button>
+</div>
+
+<nav class="nav" id="nav">
+  <a class="brand mono" href="#home">ivan<span>.</span>ruzavin<span>()</span></a>
+  <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  <div class="nav-links" id="nav-links">
+    <a href="#planet">Vendors</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#journey">Journey</a>
+    <a href="#contact">Contact</a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light / dark theme" title="Toggle theme">◐</button>
+    <a class="btn btn-small" href="cv/Ivan_Ruzavin_CV.pdf" download>CV ↓</a>
+  </div>
+</nav>
+
+<main>
+  <section id="home" class="hero">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow mono"><span class="dot"></span> embedded · MCU platforms · SDKs</p>
+        <h1 id="hero-name">Ivan Ruzavin</h1>
+        <p class="hero-role"><span id="hero-role">Embedded Software Engineer</span> @ <span id="hero-company">MikroE</span></p>
+        <p class="hero-typed mono">&gt; <span id="typed"></span><span class="caret"></span></p>
+        <p class="hero-summary" id="summary"></p>
+        <div class="hero-cta">
+          <a class="btn" href="cv/Ivan_Ruzavin_CV.pdf" download>Download CV</a>
+          <a class="btn btn-ghost" id="cta-github" href="#" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn btn-ghost" id="cta-linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+      <div class="hero-photo">
+        <div class="photo-ring"><img src="assets/photo.webp" width="320" height="320" alt="Ivan Ruzavin"></div>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section id="planet" class="section">
+    <header class="section-head reveal">
+      <p class="kicker mono">01 · MCU universe</p>
+      <h2>One SDK, <span id="planet-vendors">22</span> vendors</h2>
+      <p class="lead">Every pill is a vendor whose MCUs I bring up in mikroSDK's CORE packages. The inner ring holds the architectures.
+        Hover or tap to see what is inside. Numbers refresh daily from <a href="https://github.com/MikroElektronika/core_packages" target="_blank" rel="noopener">core_packages</a>.</p>
+    </header>
+    <div class="planet-wrap reveal">
+      <canvas id="planet-canvas" aria-label="Interactive orbit of MCU vendors and architectures"></canvas>
+      <aside class="planet-info" id="planet-info" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section id="skills" class="section">
+    <header class="section-head reveal">
+      <p class="kicker mono">02 · skills</p>
+      <h2>Skills, as a pinout</h2>
+      <p class="lead">Peripherals on the left, platform and tooling on the right. Hover a pin to see where I used it.</p>
+    </header>
+    <div class="pinout-wrap reveal">
+      <div id="pinout"></div>
+      <div class="pin-info" id="pin-info"></div>
+    </div>
+    <div class="skill-groups reveal" id="skill-groups"></div>
+  </section>
+
+  <section id="projects" class="section">
+    <header class="section-head reveal">
+      <p class="kicker mono">03 · projects</p>
+      <h2>Things I built</h2>
+    </header>
+    <div class="filters reveal" id="filters">
+      <button class="chip active" data-kind="all">All</button>
+      <button class="chip" data-kind="work">MikroE</button>
+      <button class="chip" data-kind="personal">Personal</button>
+      <button class="chip" data-kind="university">University</button>
+    </div>
+    <div class="project-grid" id="project-grid"></div>
+  </section>
+
+  <section id="journey" class="section">
+    <header class="section-head reveal">
+      <p class="kicker mono">04 · journey</p>
+      <h2>From drivers to the whole stack</h2>
+    </header>
+    <div class="timeline reveal" id="timeline"></div>
+    <div class="journey-grid">
+      <div>
+        <h3 class="sub-head mono">experience</h3>
+        <div id="experience"></div>
+      </div>
+      <div>
+        <h3 class="sub-head mono">education</h3>
+        <div id="education"></div>
+        <h3 class="sub-head mono">languages</h3>
+        <div id="languages" class="lang-list"></div>
+        <h3 class="sub-head mono">off the bench</h3>
+        <div id="fun" class="tag-row"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section contact">
+    <div class="contact-card reveal">
+      <p class="kicker mono">05 · contact</p>
+      <h2>Let's build something that boots.</h2>
+      <p class="lead">Open to conversations about embedded platforms, SDKs, MCU bring-up and Rust on bare metal.</p>
+      <div class="hero-cta">
+        <a class="btn" id="contact-email" href="#">Email me</a>
+        <a class="btn btn-ghost" id="contact-linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn btn-ghost" id="contact-github" href="#" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-ghost" href="cv/Ivan_Ruzavin_CV.pdf" download>CV (PDF)</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer mono">
+  <span>© <span id="year"></span> Ivan Ruzavin</span>
+  <span>plain HTML · CSS · JS — vendor data refreshed <span id="generated"></span></span>
+  <button class="link-btn" id="replay-boot">replay boot ↻</button>
+</footer>
+
+<noscript><p class="noscript">This site needs JavaScript for its content. The CV is available as <a href="cv/Ivan_Ruzavin_CV.pdf">PDF</a>.</p></noscript>
+</body>
+</html>

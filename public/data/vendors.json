@@ -1,0 +1,180 @@
+{
+ "generated": "2026-12-02",
+ "total": 12475,
+ "vendors": [
+  {
+   "key": "microchip",
+   "name": "Microchip",
+   "mcus": 2271,
+   "logo": true
+  },
+  {
+   "key": "infineon",
+   "name": "Infineon",
+   "mcus": 1832,
+   "logo": true
+  },
+  {
+   "key": "stm",
+   "name": "STMicro",
+   "mcus": 1326,
+   "logo": true
+  },
+  {
+   "key": "silabs",
+   "name": "Silicon Labs",
+   "mcus": 1217,
+   "logo": true
+  },
+  {
+   "key": "nxp",
+   "name": "NXP",
+   "mcus": 1209,
+   "logo": true
+  },
+  {
+   "key": "renesas",
+   "name": "Renesas",
+   "mcus": 1097,
+   "logo": true
+  },
+  {
+   "key": "nuvoton",
+   "name": "Nuvoton",
+   "mcus": 895,
+   "logo": true
+  },
+  {
+   "key": "gigadevice",
+   "name": "GigaDevice",
+   "mcus": 663,
+   "logo": true
+  },
+  {
+   "key": "holtek",
+   "name": "Holtek",
+   "mcus": 353,
+   "logo": true
+  },
+  {
+   "key": "toshiba",
+   "name": "Toshiba",
+   "mcus": 312,
+   "logo": true
+  },
+  {
+   "key": "arterytek",
+   "name": "Artery",
+   "mcus": 275,
+   "logo": true
+  },
+  {
+   "key": "abov",
+   "name": "ABOV",
+   "mcus": 210,
+   "logo": true
+  },
+  {
+   "key": "mindmotion",
+   "name": "MindMotion",
+   "mcus": 157,
+   "logo": true
+  },
+  {
+   "key": "geehy",
+   "name": "Geehy",
+   "mcus": 153,
+   "logo": true
+  },
+  {
+   "key": "hdsc",
+   "name": "HDSC",
+   "mcus": 131,
+   "logo": true
+  },
+  {
+   "key": "ti",
+   "name": "TI",
+   "mcus": 123,
+   "logo": true
+  },
+  {
+   "key": "cmsemicon",
+   "name": "CMSemicon",
+   "mcus": 107,
+   "logo": true
+  },
+  {
+   "key": "sonix",
+   "name": "Sonix",
+   "mcus": 69,
+   "logo": true
+  },
+  {
+   "key": "nordic",
+   "name": "Nordic",
+   "mcus": 48,
+   "logo": true
+  },
+  {
+   "key": "espressif",
+   "name": "Espressif",
+   "mcus": 25,
+   "logo": true
+  },
+  {
+   "key": "adi",
+   "name": "Analog Devices",
+   "mcus": 1,
+   "logo": true
+  },
+  {
+   "key": "hpmicro",
+   "name": "HPMicro",
+   "mcus": 1,
+   "logo": false
+  }
+ ],
+ "arches": [
+  {
+   "key": "ARM",
+   "label": "Arm Cortex-M",
+   "mcus": 10086
+  },
+  {
+   "key": "RISCV",
+   "label": "RISC-V",
+   "mcus": 48
+  },
+  {
+   "key": "PIC",
+   "label": "PIC 8-bit",
+   "mcus": 849
+  },
+  {
+   "key": "dsPIC",
+   "label": "dsPIC \u00b7 PIC24",
+   "mcus": 531
+  },
+  {
+   "key": "PIC32",
+   "label": "PIC32 MIPS",
+   "mcus": 259
+  },
+  {
+   "key": "AVR",
+   "label": "AVR",
+   "mcus": 208
+  },
+  {
+   "key": "RX",
+   "label": "Renesas RX",
+   "mcus": 381
+  },
+  {
+   "key": "RL78",
+   "label": "RL78",
+   "mcus": 113
+  }
+ ]
+}

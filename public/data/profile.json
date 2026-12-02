@@ -1,0 +1,527 @@
+{
+  "name": "Ivan Ruzavin",
+  "role": "Embedded Software Engineer",
+  "headline": "MCU platforms & SDK infrastructure",
+  "company": "MikroE",
+  "location": "Belgrade, Serbia",
+  "careerStart": "2022-07",
+  "links": {
+    "email": "ivan.ruzavin98@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/ivan-ruzavin-825b20251/",
+    "github": "https://github.com/IvanRuzavin",
+    "website": "https://ivanruzavin-super.web.app"
+  },
+  "summary": "Embedded software engineer who makes one SDK run on {mcus} microcontrollers. At MikroE I drive the bring-up of new MCU vendors and architectures in mikroSDK: startup code, linker scripts, system libraries, CMake toolchains and the CI that releases them daily. {years} years, {vendors} vendors, {arches} architectures, from 8-bit PIC to the 1 GHz Cortex-M85.",
+  "taglines": [
+    "bringing up microcontrollers",
+    "one SDK, {vendors} vendors",
+    "startup code · linker scripts · CMake",
+    "C · Rust · Python"
+  ],
+  "experience": [
+    {
+      "role": "Embedded Software Engineer (mid-level)",
+      "org": "MikroE",
+      "place": "Belgrade, Serbia",
+      "from": "2024-11",
+      "to": null,
+      "bullets": [
+        "Drive the bring-up of new MCU vendors and architectures in mikroSDK's CORE packages: {vendors} vendors and {arches} architectures (Arm Cortex-M, RISC-V, PIC, dsPIC, PIC32, AVR, Renesas RX, RL78), {mcus} MCUs supported in NECTO Studio.",
+        "Designed a unified startup, linker-script and system-library approach for Arm, PIC and AVR MCUs across GCC, Clang, XC and mikroC compilers.",
+        "Ported LVGL, TinyUSB, CycloneTCP Ethernet and FreeRTOS to mikroSDK for GCC, Clang and XC32 targets.",
+        "Automated MikroE's daily product releases with GitHub Actions and Python, including change detection that skips unchanged packages.",
+        "Implemented Arm TrustZone secure / non-secure support for Renesas RA, STM32 and NXP MCUs.",
+        "Maintained the Renesas partnership project: mikroSDK support for Renesas MCUs and a BLE smartwatch reference design.",
+        "Implemented mikroBUS driver support for STM32 MCUs in Rust; contributed to Red Pitaya embedded Linux and the Click Shield for Red Pitaya."
+      ]
+    },
+    {
+      "role": "Junior Embedded Software Engineer",
+      "org": "MikroE",
+      "place": "Belgrade, Serbia",
+      "from": "2023-01",
+      "to": "2024-11",
+      "bullets": [
+        "Developed ADC, PWM, UART, I2C, SPI, CAN and DMA low-level drivers in mikroSDK for Arm, PIC32, dsPIC, 8-bit PIC and AVR MCUs.",
+        "Built automated hardware test runs for Renesas RA MCUs and tooling for SDK package builds."
+      ]
+    },
+    {
+      "role": "Embedded Software Developer",
+      "org": "Technopark Skolkovo",
+      "place": "Moscow, Russia",
+      "from": "2022-07",
+      "to": "2022-09",
+      "bullets": [
+        "Implemented a signal-processing pipeline and a Qt application for magnetoencephalography (MEG) data."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "key": "mikrosdk",
+      "title": "mikroSDK v2",
+      "kind": "work",
+      "url": "https://github.com/MikroElektronika/mikrosdk_v2",
+      "desc": "Cross-vendor SDK behind NECTO Studio. One HAL and driver layer for every MikroE board, with TinyUSB, CycloneTCP, CAN and DMA support.",
+      "tags": [
+        "C",
+        "HAL",
+        "drivers",
+        "middleware"
+      ],
+      "cv": false,
+      "mono": "SDK v2"
+    },
+    {
+      "key": "core",
+      "title": "CORE packages",
+      "kind": "work",
+      "url": "https://github.com/MikroElektronika/core_packages",
+      "desc": "Startup code, linker scripts, system libraries and CMake toolchains for {mcus} MCUs from {vendors} vendors. Built first in every NECTO project.",
+      "tags": [
+        "C",
+        "CMake",
+        "linker scripts",
+        "CI"
+      ],
+      "cv": false,
+      "mono": "CORE"
+    },
+    {
+      "key": "rusty",
+      "title": "Rusty MikroBUS",
+      "kind": "personal",
+      "url": "https://github.com/IvanRuzavin/Rusty_MikroBUS",
+      "media": "media/rusty.webp",
+      "desc": "VS Code environment for embedded C and Rust on mikroBUS hardware: MCU and board setup from the mikroSDK database, toolchain management, build, flash and debug.",
+      "tags": [
+        "Rust",
+        "C",
+        "VS Code",
+        "J-Link"
+      ],
+      "cv": true
+    },
+    {
+      "key": "vision",
+      "title": "Computer Vision",
+      "kind": "university",
+      "url": "https://github.com/IvanRuzavin/Computer_Vision",
+      "media": "media/vision.webp",
+      "desc": "Live object detection with distance estimation from one USB camera on a Jetson Orin Nano: YOLO11 + Depth Anything V2 against pinhole geometry.",
+      "tags": [
+        "Python",
+        "YOLO11",
+        "Jetson",
+        "depth"
+      ],
+      "cv": true
+    },
+    {
+      "key": "smartwatch",
+      "title": "Renesas SmartWatch",
+      "kind": "work",
+      "url": "https://github.com/IvanRuzavin/Renesas_SmartWatch",
+      "media": "media/smartwatch.webp",
+      "desc": "Bare-metal smartwatch on Renesas RA4M2 (Clicker 4): RTC, temperature and humidity, IPS display, stopwatch and BLE remote control through Click boards.",
+      "tags": [
+        "C",
+        "RA4M2",
+        "BLE",
+        "bare-metal"
+      ],
+      "cv": true
+    },
+    {
+      "key": "trustzone",
+      "title": "TrustZone examples",
+      "kind": "work",
+      "url": "https://github.com/IvanRuzavin/trustzone_features",
+      "desc": "Arm TrustZone secure and non-secure projects on Renesas RA6M4 and RA8M1, driving an IPS Display 2 Click.",
+      "tags": [
+        "C",
+        "TrustZone",
+        "RA6M4",
+        "RA8M1"
+      ],
+      "cv": true,
+      "mono": "TZ"
+    },
+    {
+      "key": "graphics",
+      "title": "Computer Graphics",
+      "kind": "university",
+      "url": "https://github.com/IvanRuzavin/Computer_Graphics",
+      "media": "media/graphics.webp",
+      "desc": "3D OpenGL model of the UNI-DS board with MCU cards, TFT displays and Click boards, built from pure geometry with no textures.",
+      "tags": [
+        "Java",
+        "OpenGL",
+        "JOGL"
+      ],
+      "cv": false
+    },
+    {
+      "key": "edu",
+      "title": "Embedded EDU Platform",
+      "kind": "university",
+      "url": "https://github.com/IvanRuzavin/Web_Education_Platform",
+      "media": "media/edu.webp",
+      "desc": "Full-stack platform for embedded-systems education: MCU learning paths as a project graph, evaluations, progress tracking and gamification.",
+      "tags": [
+        "Vue",
+        "Node.js",
+        "full-stack"
+      ],
+      "cv": false
+    },
+    {
+      "key": "adi",
+      "title": "ADI SmartWatch",
+      "kind": "work",
+      "url": "https://github.com/IvanRuzavin/ADI_SmartWatch",
+      "desc": "Bare-metal dashboard on Analog Devices MAX32690 with RTC 24, Thermo 21, Oximeter 5 and IPS Display 2 Click boards.",
+      "tags": [
+        "C",
+        "MAX32690",
+        "bare-metal"
+      ],
+      "cv": false,
+      "mono": "MAX32690"
+    }
+  ],
+  "skills": [
+    {
+      "group": "Languages",
+      "items": [
+        "C",
+        "C++",
+        "Rust",
+        "Python",
+        "Java",
+        "SQL"
+      ]
+    },
+    {
+      "group": "Architectures",
+      "items": [
+        "Arm Cortex-M0 → M85",
+        "RISC-V",
+        "PIC / dsPIC / PIC32",
+        "AVR",
+        "Renesas RX",
+        "RL78"
+      ]
+    },
+    {
+      "group": "Peripherals & stacks",
+      "items": [
+        "UART",
+        "SPI",
+        "I2C",
+        "CAN",
+        "ADC",
+        "PWM",
+        "DMA",
+        "NVIC",
+        "USB (TinyUSB)",
+        "Ethernet (CycloneTCP)",
+        "BLE",
+        "Wi-Fi",
+        "LVGL"
+      ]
+    },
+    {
+      "group": "Platforms",
+      "items": [
+        "Bare-metal",
+        "FreeRTOS",
+        "Embedded Linux",
+        "Arm TrustZone"
+      ]
+    },
+    {
+      "group": "Toolchains",
+      "items": [
+        "GCC",
+        "Clang / LLVM",
+        "XC8 / XC16 / XC32",
+        "mikroC",
+        "rustc",
+        "CMake"
+      ]
+    },
+    {
+      "group": "Debug & lab",
+      "items": [
+        "J-Link",
+        "CODEGRIP",
+        "mikroProg",
+        "MPLAB ICD / PICkit",
+        "ST-Link",
+        "Renesas E2",
+        "GDB",
+        "oscilloscope",
+        "logic analyzer"
+      ]
+    },
+    {
+      "group": "Workflow",
+      "items": [
+        "Git",
+        "GitHub Actions",
+        "CI/CD",
+        "Bash",
+        "PowerShell",
+        "JIRA"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "school": "Singidunum University",
+      "place": "Belgrade",
+      "degree": "BSc, Software and Data Engineering",
+      "years": "2023 – present (4th year)"
+    },
+    {
+      "school": "Bauman Moscow State Technical University",
+      "place": "Moscow",
+      "degree": "Robotics and Automation Engineering",
+      "years": "2018 – 2022"
+    }
+  ],
+  "languages": [
+    {
+      "name": "Russian",
+      "level": "native"
+    },
+    {
+      "name": "English",
+      "level": "advanced"
+    },
+    {
+      "name": "Serbian",
+      "level": "intermediate"
+    }
+  ],
+  "timeline": [
+    {
+      "marker": "01",
+      "title": "mikroSDK v2",
+      "sub": "mikroBUS peripherals",
+      "text": "GPIO, UART, SPI, I2C, ADC and PWM drivers across vendors."
+    },
+    {
+      "marker": "02",
+      "title": "mikroSDK v2",
+      "sub": "Complex peripherals",
+      "text": "USB with TinyUSB, Ethernet with CycloneTCP, CAN and DMA."
+    },
+    {
+      "marker": "03",
+      "title": "CORE packages",
+      "sub": "System support",
+      "text": "Startup code, linker scripts, clocks and system libraries per vendor."
+    },
+    {
+      "marker": "04",
+      "title": "The whole stack",
+      "sub": "Wrapping it all up",
+      "text": "Automations and CI, Rust, new architectures, compilers and vendors."
+    }
+  ],
+  "pinout": {
+    "left": [
+      [
+        "GPIO",
+        "ports & pin muxing"
+      ],
+      [
+        "UART",
+        "async serial"
+      ],
+      [
+        "SPI",
+        "master / slave"
+      ],
+      [
+        "I2C",
+        "bus + bit-bang"
+      ],
+      [
+        "ADC",
+        "sampling & scaling"
+      ],
+      [
+        "PWM",
+        "timers & capture"
+      ],
+      [
+        "CAN",
+        "multi-architecture"
+      ],
+      [
+        "USB",
+        "TinyUSB device stack"
+      ],
+      [
+        "ETH",
+        "CycloneTCP"
+      ],
+      [
+        "DMA",
+        "zero-copy transfers"
+      ]
+    ],
+    "right": [
+      [
+        "BOOT",
+        "startup & linker scripts"
+      ],
+      [
+        "SYS",
+        "system libs & clocks"
+      ],
+      [
+        "CMAKE",
+        "cross toolchains"
+      ],
+      [
+        "CI",
+        "GitHub Actions pipelines"
+      ],
+      [
+        "SQL",
+        "MCU database queries"
+      ],
+      [
+        "RTOS",
+        "FreeRTOS & bare-metal"
+      ],
+      [
+        "LINUX",
+        "embedded Linux"
+      ],
+      [
+        "C/C++",
+        "daily driver"
+      ],
+      [
+        "RUST",
+        "embedded Rust SDK"
+      ],
+      [
+        "PYTHON",
+        "tooling & automation"
+      ]
+    ],
+    "usedIn": {
+      "GPIO": [
+        "mikrosdk",
+        "smartwatch",
+        "adi"
+      ],
+      "UART": [
+        "mikrosdk",
+        "rusty"
+      ],
+      "SPI": [
+        "mikrosdk",
+        "smartwatch",
+        "adi",
+        "trustzone"
+      ],
+      "I2C": [
+        "mikrosdk",
+        "smartwatch",
+        "adi"
+      ],
+      "ADC": [
+        "mikrosdk"
+      ],
+      "PWM": [
+        "mikrosdk"
+      ],
+      "CAN": [
+        "mikrosdk"
+      ],
+      "USB": [
+        "mikrosdk"
+      ],
+      "ETH": [
+        "mikrosdk"
+      ],
+      "DMA": [
+        "mikrosdk"
+      ],
+      "BOOT": [
+        "core"
+      ],
+      "SYS": [
+        "core"
+      ],
+      "CMAKE": [
+        "core",
+        "rusty"
+      ],
+      "CI": [
+        "core"
+      ],
+      "SQL": [
+        "core",
+        "rusty"
+      ],
+      "RTOS": [
+        "mikrosdk"
+      ],
+      "LINUX": [
+        "vision"
+      ],
+      "C/C++": [
+        "mikrosdk",
+        "core",
+        "smartwatch",
+        "trustzone"
+      ],
+      "RUST": [
+        "rusty"
+      ],
+      "PYTHON": [
+        "vision",
+        "core"
+      ]
+    }
+  },
+  "vendorFamilies": {
+    "stm": "STM32 C0, F0–F7, G0/G4, H5, H7, L0–L4",
+    "renesas": "RA0–RA8, RX, RL78",
+    "microchip": "PIC10–18, PIC24, dsPIC30/33, PIC32MX/MZ, PIC32C/CX, AVR, ATSAM",
+    "nxp": "Kinetis K/KL/KE/KV/KW, K32L, MCX, LPC",
+    "infineon": "PSoC 4, FM0/FM3/FM4, XMC1, XMC4",
+    "silabs": "EFM32 Gecko, EFR32 BG/FG/MG/SG/ZG, BGM/MGM modules",
+    "gigadevice": "GD32 C/E/F/G/H/L/W series, GD32VF RISC-V",
+    "nuvoton": "M0–M55 series, MINI, Nano, NUC",
+    "holtek": "HT32F0–F6, HT32L5–L6, HT50F/L",
+    "toshiba": "TMPM3, TMPM4K, TMPM4L",
+    "arterytek": "AT32F4xx, AT32F0/L0, AT32A4, AT32M4, AT32WB",
+    "abov": "A31C/G/L/M/S/T, A33G/M, A34G/L/M",
+    "mindmotion": "MM32F, MM32L, MM32P, MM32W, MM32SPIN",
+    "geehy": "APM32F0/F1/F4, APM32E, APM32A, APM32M",
+    "hdsc": "HC32F0–F4, HC32L0–L1, HC32M1",
+    "ti": "TM4C123/129, MSPM0 L/C/G, MSP432",
+    "cmsemicon": "CMS32C/F/L/M, BAT32A/G/W",
+    "sonix": "SN32F1, F2, F7, F8",
+    "nordic": "nRF51, nRF52, nRF53, nRF54L, nRF91",
+    "espressif": "ESP32-C3/C5/C6/C61, H2, P4 (RISC-V)",
+    "adi": "MAX32690",
+    "hpmicro": "HPM5301 (RISC-V)"
+  },
+  "fun": [
+    "Professional singer",
+    "Boxing",
+    "Travel",
+    "Beer"
+  ]
+}
