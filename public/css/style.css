@@ -204,37 +204,138 @@ main > section { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
   padding: 24px max(20px, calc((100% - var(--maxw)) / 2)); border-top: 1px solid var(--border); }
 .noscript { text-align: center; padding: 40px; }
 
-/* ---------- boot intro ---------- */
-.boot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #07090C; color: #E6EDF3;
+/* ---------- boot intro (js/intro.js) ---------- */
+.boot { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #2a1c12; color: #E6EDF3;
   transition: opacity .6s ease, visibility .6s; }
-.boot.done { opacity: 0; visibility: hidden; }
-.boot-inner { display: flex; flex-direction: column; align-items: center; gap: 26px; width: min(560px, 92vw); }
-.board { position: relative; width: min(360px, 80vw); aspect-ratio: 1.55; border-radius: 14px; background: linear-gradient(145deg, #12301F, #0B1F14);
-  border: 2px solid #1E4A30; box-shadow: 0 30px 80px rgba(0, 0, 0, .6), inset 0 0 0 6px rgba(204, 239, 0, .04); }
-.board-holes i { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #07090C; border: 2px solid #C9A227; }
-.board-holes i:nth-child(1) { left: 10px; top: 10px; } .board-holes i:nth-child(2) { right: 10px; top: 10px; }
-.board-holes i:nth-child(3) { left: 10px; bottom: 10px; } .board-holes i:nth-child(4) { right: 10px; bottom: 10px; }
-.board-mcu { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 34%; aspect-ratio: 1; background: #161B22; border-radius: 6px;
-  display: grid; place-content: center; text-align: center; font-family: var(--mono); box-shadow: 0 0 0 5px #0B1F14, 0 0 0 7px #8B949E55; }
-.board-mcu span { font-weight: 800; letter-spacing: .15em; font-size: 1.05rem; }
-.board-mcu small { font-size: .55rem; letter-spacing: .25em; color: #8B949E; }
-.board-led { position: absolute; right: 16%; top: 22%; width: 12px; height: 12px; border-radius: 50%; background: #2A3A12; transition: background .2s, box-shadow .2s; }
-.board-led.on { background: #CCEF00; box-shadow: 0 0 14px #CCEF00, 0 0 32px rgba(204, 239, 0, .5); }
-.board-header { position: absolute; left: 12%; right: 12%; bottom: 9%; height: 10px;
-  background: repeating-linear-gradient(90deg, #C9A227 0 6px, transparent 6px 14px); opacity: .8; }
-.board-label { position: absolute; left: 12%; top: 16%; font: 600 .6rem var(--mono); letter-spacing: .2em; color: #CCEF0099; }
-.boot-power { display: inline-flex; align-items: center; gap: 12px; background: none; border: 1px solid #30363D; color: #E6EDF3; border-radius: 999px;
-  padding: 10px 20px 10px 12px; font: 600 .95rem var(--mono); cursor: pointer; transition: border-color .2s; }
-.boot-power:hover { border-color: #CCEF00; }
-.boot-switch { width: 42px; height: 22px; border-radius: 11px; background: #30363D; position: relative; transition: background .2s; }
-.boot-switch span { position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #E6EDF3; transition: left .2s; }
-.boot-power.on .boot-switch { background: #CCEF00; }
-.boot-power.on .boot-switch span { left: 23px; background: #0D1117; }
-.boot-log { width: 100%; min-height: 9.5em; margin: 0; font: .82rem/1.55 var(--mono); color: #7EE787; white-space: pre-wrap; }
-.boot-log .ok { color: #CCEF00; }
-.boot-skip { position: absolute; right: 22px; bottom: 20px; background: none; border: 0; color: #8B949E; font: .85rem var(--mono); cursor: pointer; }
-.boot-skip:hover { color: #CCEF00; }
+html.skip-boot .boot { display: none; }
+.boot.done { opacity: 0; visibility: hidden; pointer-events: none; }
 body.booting { overflow: hidden; }
+.boot-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.boot-vignette { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(5, 3, 2, .72) 100%); }
+
+/* portal: a hole opens around the antenna and the site shows through */
+.boot.portal { --hr: 0px;
+  -webkit-mask: radial-gradient(circle at var(--hx) var(--hy), transparent var(--hr), #000 calc(var(--hr) + 1px));
+          mask: radial-gradient(circle at var(--hx) var(--hy), transparent var(--hr), #000 calc(var(--hr) + 1px)); }
+.boot-ring { display: none; position: absolute; pointer-events: none; border-radius: 50%;
+  left: calc(var(--hx) - var(--hr) - 6px); top: calc(var(--hy) - var(--hr) - 6px);
+  width: calc(2 * var(--hr) + 12px); height: calc(2 * var(--hr) + 12px);
+  border: 5px solid #22D3EE; box-shadow: 0 0 30px 8px rgba(34, 211, 238, .6), inset 0 0 18px rgba(204, 239, 0, .6); }
+.boot.portal .boot-ring { display: block; }
+
+/* svg parts */
+.boot-svg text { font-family: var(--mono); }
+.boot-svg .silk { fill: #E9ECEF; fill-opacity: .9; }
+.boot-svg .b { font-weight: 700; font-family: var(--sans); }
+.boot-svg .silk-line { fill: none; stroke: #E9ECEF; stroke-opacity: .7; stroke-width: .28; }
+.boot-svg rect.silk-line[fill] { fill: #10141a; }
+.boot-svg .chip-txt { fill: #C9D1D9; font-weight: 600; }
+.boot-svg .chip-txt.dim { fill: #8B949E; }
+.boot-svg .etch { fill: #4a5159; font-weight: 700; }
+.boot-svg .plug-txt { fill: #8B949E; font-weight: 700; }
+.boot-svg .bus-label { fill-opacity: .75; }
+.boot-svg .trace { fill: none; stroke: #C9A227; stroke-opacity: .3; stroke-width: .85; stroke-linejoin: round; }
+.boot-svg .trace.rail { stroke-width: 2.4; stroke-opacity: .32; }
+.boot-svg .sig { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1.6 4.4; opacity: 0; transition: opacity .4s; }
+.boot-svg .sig.pwr { stroke: #CCEF00; stroke-width: 1.6; stroke-dasharray: 3 3; }
+.boot-svg .sig.i2c { stroke: #22D3EE; stroke-width: .9; }
+.boot-svg .sig.spi { stroke: #A78BFA; stroke-width: .9; }
+.boot-svg .sig.on { opacity: 1; animation: boot-flow .55s linear infinite; }
+.boot-svg .sig.pwr.on { animation-duration: 1.1s; }
+.boot-svg .sig.rev { animation-direction: reverse; }
+@keyframes boot-flow { to { stroke-dashoffset: -6; } }
+
+.boot-svg .led-body { fill: #3a1515; }
+.boot-svg .led-g .led-body { fill: #173a1f; }
+.boot-svg .led-o .led-body { fill: #3d2a0c; }
+.boot-svg .led-glow { opacity: 0; transition: opacity .25s; }
+.boot-svg .led.on .led-glow { opacity: 1; }
+.boot-svg .led-g.on .led-body { fill: #5CFF7A; }
+.boot-svg .led-o.on .led-body { fill: #FFB020; }
+.boot-svg .led-r.on .led-body { fill: #FF4D4D; }
+#buttons.chase .bled .led-glow { animation: boot-chase 2.2s ease-out both; animation-delay: calc(var(--i) * 45ms); }
+#buttons.chase .bled .led-body { animation: boot-chase-b 2.2s ease-out both; animation-delay: calc(var(--i) * 45ms); }
+@keyframes boot-chase { 0%, 100% { opacity: 0; } 8%, 20% { opacity: 1; } }
+@keyframes boot-chase-b { 0%, 100% { fill: #3a1515; } 8%, 20% { fill: #FF4D4D; } }
+
+#mcu-glow { opacity: 0; transition: opacity 1s; }
+#mcu.running #mcu-glow { opacity: 1; animation: boot-breathe 2.4s ease-in-out infinite; }
+@keyframes boot-breathe { 50% { opacity: .55; } }
+#sw-knob { transition: transform .25s cubic-bezier(.5, 1.6, .5, 1); }
+#sw-knob.on { transform: translateX(5.6px); fill: #CCEF00; }
+#sw { cursor: pointer; }
+#lcd-glass { fill: #1d2410; transition: fill .4s; }
+#lcd-glass.on { fill: #A8C83C; }
+.boot-svg .lcd-txt { fill: #1b2408; font-weight: 700; white-space: pre; }
+
+.boot-svg .ring { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.boot-svg .ring circle { stroke-width: .9; }
+.boot-svg .r-pwr circle { stroke: #CCEF00; }
+.boot-svg .r-usb circle { stroke: #22D3EE; }
+.boot-svg .rings.show .ring, .boot-svg.idle .r-usb .ring { animation: boot-ring 1.8s ease-out infinite; }
+@keyframes boot-ring { 0% { transform: scale(.3); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+.boot-svg .usb-guide path { stroke: #22D3EE; stroke-width: .8; stroke-dasharray: 2 2.4; opacity: 0; transition: opacity .3s; }
+.boot-svg.idle .usb-guide path { opacity: .8; animation: boot-flow .8s linear infinite reverse; }
+.boot-svg.idle #plug { cursor: pointer; }
+
+.boot-svg .wv { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.boot-svg .waves.on .wv { animation: boot-wave 2.1s ease-out infinite; }
+@keyframes boot-wave { 0% { transform: scale(.08); opacity: 0; } 12% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+#wifi-halo { opacity: 0; transition: opacity 1s; }
+.waves.on #wifi-halo { opacity: 1; animation: boot-breathe 1.2s ease-in-out infinite; }
+
+/* hud */
+.boot-hud { position: absolute; left: 20px; top: 18px; display: flex; align-items: center; gap: 14px; font-size: .85rem; pointer-events: none; }
+.boot-brand { font-weight: 700; color: #E6EDF3; }
+.boot-brand b { color: #CCEF00; }
+.boot-stage { color: #8B949E; padding: .25em .8em; border: 1px solid #30363D; border-radius: 999px; background: rgba(8, 11, 15, .6); }
+.boot-stage:empty { display: none; }
+.boot-stage b { color: #CCEF00; }
+.boot-skip { position: absolute; right: 20px; top: 16px; background: rgba(8, 11, 15, .6); border: 1px solid #30363D; border-radius: 999px;
+  color: #C9D1D9; font-size: .85rem; padding: .35em 1em; cursor: pointer; }
+.boot-skip:hover { color: #CCEF00; border-color: #CCEF00; }
+.boot-cta { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 26px; border-radius: 999px; border: 1px solid #CCEF00; background: rgba(13, 17, 23, .85); color: #E6EDF3;
+  font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: 0 0 0 0 rgba(204, 239, 0, .5); animation: boot-pulse 1.8s infinite; }
+.boot-cta:hover, .boot-callout:hover { background: #CCEF00; color: #0D1117; }
+.boot-bolt { color: #CCEF00; }
+.boot-cta:hover .boot-bolt { color: inherit; }
+@keyframes boot-pulse { 70% { box-shadow: 0 0 0 18px rgba(204, 239, 0, 0); } 100% { box-shadow: 0 0 0 0 rgba(204, 239, 0, 0); } }
+.boot-callout { position: absolute; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: 12px; border: 1px solid #CCEF00; background: rgba(13, 17, 23, .92); color: #E6EDF3;
+  font-size: .95rem; font-weight: 700; cursor: pointer; animation: boot-pulse 1.8s infinite, boot-bob 1.2s ease-in-out infinite; }
+.boot-callout span { color: #CCEF00; font-size: 1.1rem; }
+.boot-callout:hover span { color: inherit; }
+.boot-callout::after { content: ""; position: absolute; left: 50%; top: -7px; width: 12px; height: 12px; transform: translateX(-50%) rotate(45deg);
+  background: inherit; border-left: 1px solid #CCEF00; border-top: 1px solid #CCEF00; }
+@keyframes boot-bob { 50% { margin-top: -6px; } }
+.boot-cta[hidden], .boot-callout[hidden] { display: none; }
+
+/* terminal */
+.boot-term { position: absolute; right: 24px; bottom: 24px; width: min(540px, 44vw); height: min(400px, 62vh); display: flex; flex-direction: column;
+  background: rgba(6, 9, 12, .97); border: 1px solid #30363D; border-radius: 12px; box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+  opacity: 0; transform: translateY(18px); transition: opacity .45s, transform .45s; pointer-events: none; }
+.boot-term.open { opacity: 1; transform: none; }
+.boot-term-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-bottom: 1px solid #21262D; font: .75rem var(--mono); color: #8B949E; }
+.boot-term-bar i { width: 10px; height: 10px; border-radius: 50%; background: #FF5F56; }
+.boot-term-bar i:nth-child(2) { background: #FFBD2E; }
+.boot-term-bar i:nth-child(3) { background: #27C93F; margin-right: 8px; }
+.boot-term-body { flex: 1; overflow: auto; padding: 12px 14px; font-size: .78rem; line-height: 1.6; color: #C9D1D9; white-space: pre-wrap; scrollbar-width: thin; }
+.boot-term-body .t-dim { color: #8B949E; }
+.boot-term-body .t-ok { color: #CCEF00; }
+.boot-term-body .t-cmd { color: #F0F6FC; font-weight: 700; }
+.boot-term-body .t-i2c { color: #22D3EE; }
+.boot-term-body .t-spi { color: #A78BFA; }
+.boot-term-body .t-hex { color: #7EE787; }
+.boot-term-body .t-sec { color: #6E7681; margin: .5em 0 .2em; }
+@media (max-width: 760px) {
+  .boot-term { left: 10px; right: 10px; bottom: 10px; width: auto; height: 40vh; }
+  .boot-term-body { font-size: .7rem; }
+  .boot-hud { left: 12px; top: 14px; gap: 8px; font-size: .75rem; }
+  .boot-brand { display: none; }
+  .boot-skip { right: 12px; top: 12px; font-size: .75rem; }
+}
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {

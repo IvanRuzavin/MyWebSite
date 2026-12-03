@@ -17,26 +17,30 @@
     (function () {
       var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
       document.documentElement.dataset.theme = t;
+      // skip the intro when it was seen this session, motion is reduced, or the link points into the page
+      var skip = location.hash.length > 1 || /[?&]skipboot/.test(location.search) || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      try { skip = skip || !!sessionStorage.getItem("booted"); } catch (e) {}
+      if (skip) document.documentElement.classList.add("skip-boot");
     })();
   </script>
+  <script src="js/intro.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
 
-<!-- Boot intro: power on the board, watch the UART log, then the site "boots" -->
-<div id="boot" class="boot" role="dialog" aria-label="Intro">
-  <div class="boot-inner">
-    <div class="board" aria-hidden="true">
-      <div class="board-holes"><i></i><i></i><i></i><i></i></div>
-      <div class="board-mcu"><span>IVAN</span><small>RUZAVIN</small></div>
-      <div class="board-led" id="boot-led"></div>
-      <div class="board-header"></div>
-      <div class="board-label">DEV BOARD · REV 2026</div>
-    </div>
-    <button id="boot-power" class="boot-power"><span class="boot-switch"><span></span></span>Power on</button>
-    <pre id="boot-log" class="boot-log" aria-live="polite"></pre>
+<!-- Boot intro: a UNI-DS v8 on the table. Plug in, power up, follow the buses to the Wi-Fi click (js/intro.js) -->
+<div id="boot" class="boot" role="dialog" aria-label="Intro: power up a development board">
+  <svg id="boot-svg" class="boot-svg" aria-hidden="true"></svg>
+  <div class="boot-vignette"></div>
+  <div class="boot-hud mono"><span class="boot-brand">ivan<b>.</b>ruzavin<b>()</b></span><span id="boot-stage" class="boot-stage"></span></div>
+  <button id="boot-cta" class="boot-cta mono" hidden><span class="boot-bolt">⚡</span> Plug in the USB-C cable</button>
+  <button id="boot-callout" class="boot-callout mono" hidden><span>⏻</span> Power up</button>
+  <div id="boot-term" class="boot-term">
+    <div class="boot-term-bar"><i></i><i></i><i></i><span id="boot-term-title"></span></div>
+    <div id="boot-term-body" class="boot-term-body mono" aria-live="polite"></div>
   </div>
-  <button id="boot-skip" class="boot-skip">skip intro →</button>
+  <div class="boot-ring"></div>
+  <button id="boot-skip" class="boot-skip mono">skip intro →</button>
 </div>
 
 <nav class="nav" id="nav">

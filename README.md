@@ -3,7 +3,9 @@
 Personal site and CV of Ivan Ruzavin, embedded software engineer at MikroE.
 Plain HTML, CSS and JavaScript, no build step. Hosted on Firebase Hosting.
 
-- Boot-sequence intro: power on a dev board and watch the UART log
+- Boot intro (`public/js/intro.js`): a UNI-DS v8 on the table. Plug in USB-C, press POWER, then follow the
+  power rail to the MCU (clock and memory init), I²C to the EEPROM click (Wi-Fi credentials), SPI to the
+  Wi-Fi click (connect), and fly out through the Wi-Fi waves into the site
 - Interactive MCU planet: every vendor and architecture I bring up in mikroSDK, with live MCU counts
 - Skills drawn as an MCU pinout, projects with demos, career timeline
 - The same data builds the website and the CV PDFs

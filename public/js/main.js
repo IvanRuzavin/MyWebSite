@@ -38,71 +38,6 @@ async function loadData() {
   return { profile, vendors, nums, fill };
 }
 
-/* ------------------------------------------------------------------ boot intro */
-function bootIntro(nums) {
-  const boot = $("#boot"), log = $("#boot-log"), power = $("#boot-power"), led = $("#boot-led");
-  const lines = [
-    ["[ 0.000000] reset vector @ 0x00000000", ""],
-    ["[ 0.000412] SystemInit: PLL locked, core clock ready", ""],
-    ["[ 0.000977] .data copied, .bss zeroed", ""],
-    [`[ 0.001350] CORE packages: ${nums.vendors} vendors · ${nums.arches} architectures · ${nums.mcus} MCUs`, ""],
-    ["[ 0.001802] uart0: 115200 8N1 · usb: enumerated · eth: link up", ""],
-    ["[ 0.002240] main(): hello, I'm Ivan.", "ok"],
-  ];
-  let finished = false;
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    sessionStorage.setItem("booted", "1");
-    boot.classList.add("done");
-    document.body.classList.remove("booting");
-  };
-  const run = () => {
-    power.classList.add("on");
-    power.disabled = true;
-    led.classList.add("on");
-    let i = 0;
-    const next = () => {
-      if (finished) return;
-      if (i >= lines.length) return setTimeout(finish, 650);
-      const [text, cls] = lines[i++];
-      const row = document.createElement("div");
-      if (cls) row.className = cls;
-      log.appendChild(row);
-      let c = 0;
-      const type = () => {
-        row.textContent = text.slice(0, (c += 3));
-        if (c < text.length) setTimeout(type, 8);
-        else setTimeout(next, 170);
-      };
-      type();
-    };
-    setTimeout(next, 250);
-  };
-  const reset = () => {
-    finished = false;
-    log.textContent = "";
-    power.classList.remove("on");
-    power.disabled = false;
-    led.classList.remove("on");
-    boot.classList.remove("done");
-    document.body.classList.add("booting");
-    power.focus();
-  };
-  power.addEventListener("click", run);
-  $("#boot-skip").addEventListener("click", finish);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") finish(); });
-  $("#replay-boot").addEventListener("click", reset);
-
-  const deepLink = location.hash.length > 1 || new URLSearchParams(location.search).has("skipboot");
-  if (sessionStorage.getItem("booted") || reduceMotion || deepLink) {
-    boot.classList.add("done"); // seen it this session: go straight to the site
-  } else {
-    document.body.classList.add("booting");
-    power.focus();
-  }
-}
-
 /* ------------------------------------------------------------------ hero & static sections */
 function renderHero({ profile: p, nums, fill }) {
   $("#hero-name").textContent = p.name;
@@ -396,6 +331,7 @@ function planet({ profile: p, vendors }) {
   }
 
   function draw() {
+    if (!W || !H) return; // a logo can load before the first resize
     ctx.clearRect(0, 0, W, H);
     rects = [];
     const cx = W / 2, cy = H / 2;
@@ -548,7 +484,7 @@ function chrome() {
     $("#summary").textContent = "Could not load the site data. If you opened index.html from disk, serve the folder instead (see README).";
     return;
   }
-  bootIntro(data.nums);
+  window.BootIntro.init({ nums: data.nums, profile: data.profile });
   renderHero(data);
   renderSkills(data);
   renderProjects(data);
