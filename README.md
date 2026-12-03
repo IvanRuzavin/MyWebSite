@@ -14,6 +14,8 @@ Plain HTML, CSS and JavaScript, no build step. Hosted on Firebase Hosting.
 - Animated project cards (`public/js/cards.js`, chosen by `"anim"` in `profile.json`): mikroSDK call path down
   to the registers, CORE startup from reset to `main()`, the MAX32690 SmartWatch screens ported pixel for pixel
   from its C code, and the TrustZone partition with blocked Non-secure attacks
+- Visitor counter in the footer: one Firestore document (`stats/views`), rules in `firestore.rules`; each browser
+  is counted once, nothing about the visitor is stored. Deploy the rules with `firebase deploy --only firestore:rules`
 - The same data builds the website and the CV PDFs
 
 ## Layout

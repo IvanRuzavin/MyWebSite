@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// The only data: one public visitor counter, stats/views { count }.
+// Anyone may read it; a write may only create it at 1 or raise it by exactly 1. Nothing else is stored.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /stats/views {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(["count"]) && request.resource.data.count == 1;
+      allow update: if request.resource.data.keys().hasOnly(["count"]) && request.resource.data.count == resource.data.count + 1;
+      allow delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

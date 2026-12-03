@@ -234,7 +234,7 @@ body.booting { overflow: hidden; }
 .boot.portal .boot-ring { display: block; }
 
 /* svg parts */
-.boot-svg text { font-family: var(--mono); }
+.boot-svg text { font-family: var(--mono); text-rendering: geometricPrecision; }
 .boot-svg .silk { fill: #E9ECEF; fill-opacity: .9; }
 .boot-svg .b { font-weight: 700; font-family: var(--sans); }
 .boot-svg .silk-line { fill: none; stroke: #E9ECEF; stroke-opacity: .7; stroke-width: .28; }

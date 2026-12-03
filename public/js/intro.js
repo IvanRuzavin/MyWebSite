@@ -460,14 +460,19 @@
     const s = Math.sin((tilt * Math.PI) / 180), P = 1.4 * Math.max(W, H);
     const above = (H / 2) * (1 + 2.4 * s), below = (H / 2) * (1 + 0.6 * s);
     const EW = Math.ceil((W * 1.04 * (P + above * s)) / P), EH = Math.ceil(above + below);
-    const box = `${EW} ${EH} ${f(above)}`;
+    // Chrome draws a 3D-transformed layer once at its own size and then stretches it, so small silkscreen
+    // text goes soft. While tilted, the <svg> is drawn K times larger and scaled back down inside the
+    // transform (supersampling). K is capped by a pixel budget so phones and high-DPI screens stay light.
+    const dpr = devicePixelRatio || 1;
+    const K = tilt > 0.05 ? Math.round(clamp(Math.sqrt(24e6 / (EW * EH * dpr * dpr)), 1, 2) * 4) / 4 : 1;
+    const box = `${EW} ${EH} ${f(above)} ${K}`;
     if (box !== svgBox) {
       svgBox = box;
-      Object.assign(svg.style, { left: `${f((W - EW) / 2)}px`, top: `${f(H / 2 - above)}px`, width: `${EW}px`, height: `${EH}px`,
-        transformOrigin: `${f(EW / 2)}px ${f(above)}px` });
+      Object.assign(svg.style, { left: `${f(W / 2 - (EW * K) / 2)}px`, top: `${f(H / 2 - above * K)}px`,
+        width: `${EW * K}px`, height: `${EH * K}px`, transformOrigin: `${f((EW * K) / 2)}px ${f(above * K)}px` });
       svg.setAttribute("viewBox", `0 0 ${EW} ${EH}`);
     }
-    svg.style.transform = tilt > 0.05 ? `perspective(${Math.round(P)}px) rotateX(${f(tilt)}deg)` : "none";
+    svg.style.transform = tilt > 0.05 ? `perspective(${Math.round(P)}px) rotateX(${f(tilt)}deg) scale(${1 / K})` : "none";
     const p = Math.min(W, H) / cam.span;
     world.setAttribute("transform", `translate(${f(EW / 2 + cam.ox)} ${f(above + cam.oy)}) rotate(${f(rot)}) scale(${p.toFixed(4)}) translate(${f(-cam.x)} ${f(-cam.y)})`);
   }

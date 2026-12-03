@@ -111,6 +111,39 @@ function renderJourney({ profile: p, fill, vendors }) {
   $("#fun").innerHTML = p.fun.map((f) => `<span class="tag">${esc(f)}</span>`).join("");
   $("#year").textContent = new Date().getFullYear();
   $("#generated").textContent = vendors.generated;
+  visitorCounter();
+}
+
+/* Visitor counter in the footer: one Firestore document, stats/views { count }, in this site's own Firebase
+ * project (rules in firestore.rules). Each browser is counted once (a flag in localStorage); later visits
+ * only read the number. No cookies, nothing about the visitor is stored. Local runs and automated browsers
+ * read but never count. If Firestore is not reachable the counter simply stays hidden. */
+async function visitorCounter() {
+  const doc = "projects/ivanruzavin-super/databases/(default)/documents/stats/views";
+  const api = "https://firestore.googleapis.com/v1/";
+  const local = /^(localhost|127\.|192\.168\.|\[::1\])/.test(location.hostname) || location.protocol === "file:";
+  let counted = false;
+  try { counted = localStorage.getItem("counted") === "1"; } catch (_) { counted = true; }
+  try {
+    let n;
+    if (!counted && !local && !navigator.webdriver) {
+      const r = await fetch(`${api}${doc.split("/documents/")[0]}/documents:commit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ writes: [{ transform: { document: doc, fieldTransforms: [{ fieldPath: "count", increment: { integerValue: "1" } }] } }] }),
+      });
+      if (!r.ok) return;
+      n = (await r.json()).writeResults?.[0]?.transformResults?.[0]?.integerValue;
+      try { localStorage.setItem("counted", "1"); } catch (_) { /* private mode */ }
+    } else {
+      const r = await fetch(api + doc);
+      if (!r.ok) return;
+      n = (await r.json()).fields?.count?.integerValue;
+    }
+    if (!n) return;
+    $("#views-n").textContent = Number(n).toLocaleString("en-US");
+    $("#views").hidden = false;
+  } catch (_) { /* offline or blocked: no counter */ }
 }
 
 /* ------------------------------------------------------------------ pinout */
