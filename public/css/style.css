@@ -303,7 +303,15 @@ body.booting { overflow: hidden; }
 .boot-stage { color: #8B949E; padding: .25em .8em; border: 1px solid #30363D; border-radius: 999px; background: rgba(8, 11, 15, .6); }
 .boot-stage:empty { display: none; }
 .boot-stage b { color: #CCEF00; }
-.boot-skip { position: absolute; right: 20px; top: 16px; background: rgba(8, 11, 15, .6); border: 1px solid #30363D; border-radius: 999px;
+.boot-tr { position: absolute; right: 20px; top: 16px; display: flex; align-items: center; gap: 8px; }
+.boot-sound { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+  background: rgba(8, 11, 15, .6); border: 1px solid #30363D; color: #C9D1D9; }
+.boot-sound:hover { color: #CCEF00; border-color: #CCEF00; }
+.sound-btn { display: inline-grid; place-items: center; }
+.sound-btn .snd-off, .sound-btn[aria-pressed="false"] .snd-on { display: none; }
+.sound-btn[aria-pressed="false"] .snd-off { display: inline; }
+.sound-btn[aria-pressed="false"] { opacity: .65; }
+.boot-skip { background: rgba(8, 11, 15, .6); border: 1px solid #30363D; border-radius: 999px;
   color: #C9D1D9; font-size: .85rem; padding: .35em 1em; cursor: pointer; }
 .boot-skip:hover { color: #CCEF00; border-color: #CCEF00; }
 .boot-cta { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px;
@@ -345,7 +353,8 @@ body.booting { overflow: hidden; }
   .boot-term-body { font-size: .7rem; }
   .boot-hud { left: 12px; top: 14px; gap: 8px; font-size: .75rem; }
   .boot-brand { display: none; }
-  .boot-skip { right: 12px; top: 12px; font-size: .75rem; }
+  .boot-tr { right: 12px; top: 12px; }
+  .boot-skip { font-size: .75rem; }
 }
 
 /* ---------- responsive ---------- */

@@ -580,6 +580,10 @@
     });
   }
 
+  // sound (js/sound.js), silently absent if that script is missing
+  const snd = (name, ...a) => window.Sound && window.Sound.sfx(name, ...a);
+  const sndCall = (fn, ...a) => window.Sound && window.Sound[fn](...a);
+
   const on = (sel, cls = "on", v = true) => svg.querySelectorAll(sel).forEach((e) => e.classList.toggle(cls, v));
   const bus = (name, state) => svg.querySelectorAll(`.sig[data-bus="${name}"]`).forEach((e) => {
     e.classList.toggle("on", !!state);
@@ -604,8 +608,11 @@
       let c = 0;
       await tween(Math.max(60, txt.length * 9), (e, k) => {
         const n = Math.ceil(txt.length * k);
-        if (n !== c) { c = n; row.textContent = txt.slice(0, n); termBody.scrollTop = termBody.scrollHeight; }
+        if (n !== c) { c = n; row.textContent = txt.slice(0, n); termBody.scrollTop = termBody.scrollHeight; sndCall("key"); }
       }, (k) => k);
+      if (/WIFI CONNECTED/.test(txt)) snd("wifi");
+      else if (cls === "t-ok") snd("ok");
+      else if (cls === "t-cmd") snd("enter");
       await sleep(cls === "t-cmd" ? 260 : 110);
     }
   }
@@ -662,11 +669,14 @@
 
     // plug it in: lift towards the edge, then slide straight into the receptacle
     const p0 = { ...plugPose }, mid = { x: 312, y: 23.5, a: 3 };
+    snd("slide");
     camTo({ x: X(262), y: 48, span: mobile ? 240 : 190, tilt: 44, rot: 8 }, 1500);
     await tween(850, (e) => setPlug(p0.x + (mid.x - p0.x) * e, p0.y + (mid.y - p0.y) * e, p0.a + (mid.a - p0.a) * e));
     await tween(380, (e) => setPlug(mid.x + (296 - mid.x) * e, mid.y + (22.5 - mid.y) * e, mid.a * (1 - e)), easeIn);
+    snd("plug");
     on("#vbus-led");
     on("#cg-led-2");
+    setTimeout(() => snd("led"), 120);
     svg.classList.add("plugged");
     await sleep(350);
 
@@ -680,7 +690,10 @@
     callout.hidden = true;
     on("#pwr-rings", "show", false);
     on("#sw", "on");
+    snd("touch");
     await sleep(220);
+    snd("power");
+    sndCall("hum", true);
     on("#pwr-led");
     bus("pwr", "on");
     on("#lcd-glass", "on");
@@ -693,6 +706,8 @@
     on("#mcu", "running");
     on("#mcu-led");
     on("#buttons", "chase");
+    snd("boot");
+    snd("chase");
     term.classList.add("open");
     termSection(`uart0 · MCU card · STM32F407ZG`, "");
     await typeLines([
@@ -711,8 +726,10 @@
     // 4 · I2C to the EEPROM click, read SSID and password
     stage(3, "I²C · EEPROM");
     bus("i2c", "on");
+    snd("data", "i2c");
     await camAlong([...W_I2C, [X(EEP.cx), EEP.cy + 2]], 2300, { span: mobile ? 70 : 62 });
     on("#eep-led");
+    snd("led");
     termSection("i2c1 · mikroBUS 1 · EEPROM click", "i2c1 → mikroBUS 1");
     const mem = [...hex(SSID, 16), ...hex(PASS, 16)];
     await typeLines([
@@ -728,12 +745,15 @@
 
     // 5 · back to the MCU, then SPI to the Wi-Fi click
     bus("i2c", "rev");
+    snd("data", "i2c");
     await camAlong([...W_I2C.slice().reverse(), [X(MCU.cx), MCU.cy - 6]], 1900, { span: mobile ? 110 : 96 });
     bus("i2c", false);
     stage(4, "SPI · Wi-Fi");
     bus("spi", "on");
+    snd("data", "spi");
     await camAlong([...W_SPI, [X(WIFI.cx), WIFI.cy]], 2200, { span: mobile ? 80 : 70 });
     on("#wifi-led");
+    snd("led");
     termSection("spi2 · mikroBUS 2 · WiFi click (ESP32-C3)", "spi2 → mikroBUS 2");
     await typeLines([
       ["$ spi2 init mode 0, 20 MHz · handshake on INT", "t-cmd"],
@@ -757,6 +777,8 @@
     await camTo({ x: X(ANT.x), y: ANT.y, span: mobile ? 150 : 135, ox: 0, oy: 0 }, 1500);
     await sleep(900);
     boot.classList.add("portal");
+    snd("portal");
+    sndCall("hum", false);
     const a = $("#ant-anchor", svg).getBoundingClientRect();
     const hx = a.left, hy = a.top, R = Math.hypot(Math.max(hx, W - hx), Math.max(hy, H - hy)) + 40;
     boot.style.setProperty("--hx", `${f(hx)}px`);
@@ -793,11 +815,15 @@
     try { sessionStorage.setItem("booted", "1"); } catch (_) { /* private mode */ }
     boot.classList.add("done");
     document.body.classList.remove("booting");
+    sndCall("hum", false);
+    sndCall("ambient", true); // the main page has music, if sound is on
   }
 
   function start() {
     if (run) { run.dead = true; run.cancels.forEach((c) => c()); }
     reset();
+    sndCall("ambient", false);
+    sndCall("hum", false);
     run = { dead: false, cancels: [] };
     document.body.classList.add("booting");
     sequence().catch((e) => { if (e !== ABORT) { console.error(e); finish(); } });

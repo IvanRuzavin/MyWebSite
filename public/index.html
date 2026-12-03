@@ -23,6 +23,7 @@
       if (skip) document.documentElement.classList.add("skip-boot");
     })();
   </script>
+  <script src="js/sound.js" defer></script>
   <script src="js/intro.js" defer></script>
   <script src="js/cards.js" defer></script>
   <script src="js/main.js" defer></script>
@@ -41,7 +42,10 @@
     <div id="boot-term-body" class="boot-term-body mono" aria-live="polite"></div>
   </div>
   <div class="boot-ring"></div>
-  <button id="boot-skip" class="boot-skip mono">skip intro →</button>
+  <div class="boot-tr">
+    <button class="boot-sound sound-btn" data-sound-toggle aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="snd-on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="snd-off" d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button id="boot-skip" class="boot-skip mono">skip intro →</button>
+  </div>
 </div>
 
 <nav class="nav" id="nav">
@@ -53,6 +57,7 @@
     <a href="#projects">Projects</a>
     <a href="#journey">Journey</a>
     <a href="#contact">Contact</a>
+    <button class="theme-toggle sound-btn" data-sound-toggle aria-label="Sound and music" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="snd-on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="snd-off" d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light / dark theme" title="Toggle theme">◐</button>
     <a class="btn btn-small" href="cv/Ivan_Ruzavin_CV.pdf" download>CV ↓</a>
   </div>

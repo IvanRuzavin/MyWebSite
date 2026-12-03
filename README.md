@@ -6,6 +6,9 @@ Plain HTML, CSS and JavaScript, no build step. Hosted on Firebase Hosting.
 - Boot intro (`public/js/intro.js`): a UNI-DS v8 on the table, in perspective (drag to tilt and turn it). Plug in USB-C, touch the POWER pad, then follow the
   power rail to the MCU (clock and memory init), I²C to the EEPROM click (Wi-Fi credentials), SPI to the
   Wi-Fi click (connect), and fly out through the Wi-Fi waves into the site
+- Sound (`public/js/sound.js`), all synthesised with Web Audio, no audio files: intro effects (plug, touch pad,
+  power hum, typing, bus traffic, Wi-Fi chime, portal) and a quiet generative ambient track on the main page.
+  One speaker button mutes both; the choice is remembered
 - Interactive MCU planet: every vendor and architecture I bring up in mikroSDK, with live MCU counts
 - Skills drawn as an MCU pinout, projects with demos, career timeline
 - Animated project cards (`public/js/cards.js`, chosen by `"anim"` in `profile.json`): mikroSDK call path down
