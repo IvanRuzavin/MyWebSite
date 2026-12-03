@@ -4,8 +4,9 @@
  * Wi-Fi waves, into the site.
  *
  * Plain SVG. Geometry is in millimetres on the board (origin top-left, y down) and follows the board model
- * from the Computer Graphics project. The camera is one SVG transform: pan, zoom, rotate, and a vertical
- * squash that makes the board look like it lies on the table. */
+ * from the Computer Graphics project. The board is drawn mirrored top-to-bottom (#board flips it, every label
+ * is flipped back so it stays readable); camera paths use world coordinates, so they go through Y().
+ * The camera is an SVG transform (pan, zoom, rotate) plus a CSS perspective tilt of the whole <svg>. */
 "use strict";
 
 (function () {
@@ -17,23 +18,39 @@
   const MB = [1, 2, 3, 4, 5].map((i) => ({ i, cx: 140.8 - (i - 1) * 30.4, cy: 52 })); // mikroBUS 1 is next to the debugger
   const MCU = { x: 117.5, y: 159, w: 60, h: 60, cx: 147.5, cy: 189 };
   const RECEPT = { x: 288, y: 18, w: 8, h: 9, cx: 292, cy: 22.5 }; // power USB-C on the right edge
-  const SW = { cx: 244, cy: 47 }; // power switch
+  const PAD = { cx: 277, cy: 22.5 }; // capacitive POWER touch pad, next to the power USB-C
   const EEP = { cx: 140.8, cy: 52, w: 28.6, h: 25.4 }; // S-size click
   const WIFI = { cx: 110.4, cy: 43.5, w: 28.6, h: 42.9 }; // M-size click
   const ANT = { x: 110.4, y: 33.2 };
   const TFT = { x: 96, y: 74, w: 112, h: 69 };
   const LCD = { x: 8, y: 74, w: 72, h: 36 };
 
-  const RAIL = [[289, 22.5], [274, 22.5], [268, 28.5], [268, 128], [250, 146], [182, 146], [172, 156], [172, 162]];
+  const RAIL = [[291, 27], [291, 31], [286, 36], [272, 36], [268, 40], [268, 128], [250, 146], [182, 146], [172, 156], [172, 162]];
   const I2C = [[152, 162], [152, 122], [146, 116], [146, 72], [150, 68], [150, 58]];
   const SPI = [[128, 162], [128, 115], [103, 90], [103, 58]];
+
+  // the board is mirrored top-to-bottom: board y -> world y
+  const Y = (y) => BOARD.h - y;
+  const MIR = (pts) => pts.map(([x, y]) => [x, Y(y)]);
+  const W_RAIL = MIR(RAIL), W_I2C = MIR(I2C), W_SPI = MIR(SPI);
 
   /* ------------------------------------------------------------ small helpers */
   const $ = (s, el = document) => el.querySelector(s);
   const f = (n) => +n.toFixed(2);
   const rect = (x, y, w, h, a = "") => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" ${a}/>`;
   const circ = (cx, cy, r, a = "") => `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" ${a}/>`;
-  const text = (x, y, s, a = "") => `<text x="${f(x)}" y="${f(y)}" ${a}>${s}</text>`;
+  // Inside the mirrored board every label is flipped back around its own middle, so it reads normally.
+  // Rotated labels are centred (text-anchor middle) on their point, so they flip around it.
+  let flipText = false;
+  const text = (x, y, s, a = "") => {
+    if (flipText) {
+      const fs = +((a.match(/font-size="([\d.]+)"/) || [0, 2])[1]);
+      const tr = /transform="([^"]*)"/.exec(a);
+      const m = `matrix(1 0 0 -1 0 ${f(2 * (tr ? y : y - 0.35 * fs))})`;
+      a = tr ? a.replace(tr[0], `transform="${m} ${tr[1]}"`) : `${a} transform="${m}"`;
+    }
+    return `<text x="${f(x)}" y="${f(y)}" ${a}>${s}</text>`;
+  };
   const pathD = (pts) => "M" + pts.map((p) => `${f(p[0])} ${f(p[1])}`).join("L");
   const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
   const easeSine = (k) => -(Math.cos(Math.PI * k) - 1) / 2;
@@ -142,8 +159,9 @@
     }
     s += rect(x, y, w, h, `rx=".5" fill="url(#g-chip)" stroke="#3a4048" stroke-width=".15"`);
     s += circ(x + w * 0.14, y + h * 0.14, Math.min(w, h) * 0.04, `fill="#0a0c0e" stroke="#40464e" stroke-width=".1"`);
-    if (label) s += text(x + w / 2, y + h / 2 + (sub ? 0 : fs * 0.35), label, `class="chip-txt" font-size="${fs}" text-anchor="middle"`);
-    if (sub) s += text(x + w / 2, y + h / 2 + fs * 1.15, sub, `class="chip-txt dim" font-size="${fs * 0.75}" text-anchor="middle"`);
+    const ly = sub ? (flipText ? y + h / 2 + fs * 0.9 : y + h / 2) : y + h / 2 + fs * 0.35;
+    if (label) s += text(x + w / 2, ly, label, `class="chip-txt" font-size="${fs}" text-anchor="middle"`);
+    if (sub) s += text(x + w / 2, flipText ? y + h / 2 - fs * 0.15 : y + h / 2 + fs * 1.15, sub, `class="chip-txt dim" font-size="${fs * 0.75}" text-anchor="middle"`);
     return s;
   }
 
@@ -182,9 +200,16 @@
     return s;
   }
 
+  // A click stands on its mikroBUS headers: soft shadow on the board, then the PCB edge.
+  // "Down" in the world is -y on the mirrored board.
+  function standoff(x, y, w, h) {
+    return rect(x + 2.2, y - 4.4, w, h, `rx="2" fill="#000" opacity=".28"`) + rect(x + 1.1, y - 2.2, w, h, `rx="1.6" fill="#000" opacity=".35"`)
+      + rect(x, y - 1.1, w, h, `rx="1.4" fill="#06301a"`);
+  }
+
   function eepromClick() {
     const c = EEP, x = c.cx - c.w / 2, y = c.cy - c.h / 2;
-    let s = `<g id="click-eeprom">` + rect(x + 0.8, y + 1.4, c.w, c.h, `rx="1.4" fill="#000" opacity=".45"`) + clickOutline(c) + clickPads(c);
+    let s = `<g id="click-eeprom">` + standoff(x, y, c.w, c.h) + clickOutline(c) + clickPads(c);
     s += chip(c.cx - 3.4, c.cy - 6.4, 6.8, 5, 4, "24C08", "", 1.25);
     for (let j = 0; j < 3; j++) {
       const jx = c.cx + 4.2 + j * 2.1;
@@ -199,7 +224,7 @@
 
   function wifiClick() {
     const c = WIFI, x = c.cx - c.w / 2, y = c.cy - c.h / 2;
-    let s = `<g id="click-wifi">` + rect(x + 0.8, y + 1.4, c.w, c.h, `rx="1.4" fill="#000" opacity=".45"`) + clickOutline(c) + clickPads(c);
+    let s = `<g id="click-wifi">` + standoff(x, y, c.w, c.h) + clickOutline(c) + clickPads(c);
     // ESP32-C3 module: PCB antenna on top, shield below
     const mx = c.cx - 9, my = y + 4.5;
     s += rect(mx, my, 18, 24, `rx=".6" fill="#14202c" stroke="#0b1219" stroke-width=".2"`);
@@ -218,7 +243,8 @@
 
   function mcuCard() {
     const m = MCU;
-    let s = `<g id="mcu">` + rect(m.x + 1, m.y + 1.8, m.w, m.h, `rx="2.5" fill="#000" opacity=".5"`);
+    let s = `<g id="mcu">` + rect(m.x + 2.4, m.y - 4.4, m.w, m.h, `rx="3" fill="#000" opacity=".3"`) + rect(m.x + 1, m.y - 2, m.w, m.h, `rx="2.5" fill="#000" opacity=".45"`)
+      + rect(m.x, m.y - 1.2, m.w, m.h, `rx="2.5" fill="#1d2228"`);
     s += rect(m.x, m.y, m.w, m.h, `rx="2.5" fill="#0c0f13" stroke="#2f353d" stroke-width=".4"`);
     s += rect(m.x + 2, m.y + 2, m.w - 4, m.h - 4, `rx="2" fill="none" stroke="#FFD100" stroke-width=".35"`);
     for (let i = 0; i < 20; i++) {
@@ -232,8 +258,8 @@
     s += smd(m.x + 20, m.y + 7, 2.4, 1.2) + smd(m.x + 24, m.y + 7, 2.4, 1.2) + smd(m.x + 40, m.y + 7, 2.4, 1.2);
     s += smd(m.x + 10, m.y + 47, 2.4, 1.2) + smd(m.x + 44, m.y + 47, 2.4, 1.2, "#2b2f35");
     s += led("mcu-led", m.x + m.w - 9, m.y + m.h - 7, "g", 0.7);
-    s += text(m.x + 6, m.y + m.h - 6, "MCU CARD", `class="silk b" font-size="2.4"`);
-    s += text(m.x + 6, m.y + m.h - 3.6, "8th gen · STM32 Cortex-M4", `class="silk" font-size="1.3"`);
+    s += text(m.x + 6, m.y + m.h - 4.2, "MCU CARD", `class="silk b" font-size="2.4"`);
+    s += text(m.x + 6, m.y + m.h - 7.8, "8th gen · STM32 Cortex-M4", `class="silk" font-size="1.3"`);
     return s + "</g>";
   }
 
@@ -245,19 +271,23 @@
     s += chip(242, 15, 7, 5, 3, "PSU", "", 1.1) + chip(242, 29, 7, 5, 3, "LDO", "", 1.1);
     s += circ(257, 20, 4.2, `fill="url(#g-metal)" stroke="#5c636b" stroke-width=".25"`) + circ(257, 20, 3.1, `fill="none" stroke="#7d858d" stroke-width=".3"`);
     s += smd(252, 30, 2.6, 1.3) + smd(256, 30, 2.6, 1.3) + smd(252, 33, 2.6, 1.3) + smd(229, 48, 2.6, 1.3) + smd(233, 48, 2.6, 1.3);
-    // power switch
-    s += `<g id="sw" class="pwr-switch">`;
-    s += rect(SW.cx - 6.5, SW.cy - 2.8, 13, 5.6, `rx=".6" fill="url(#g-metal)" stroke="#5c636b" stroke-width=".25"`);
-    s += rect(SW.cx - 5.2, SW.cy - 1.4, 10.4, 2.8, `rx=".4" fill="#0b0d10"`);
-    s += rect(SW.cx - 4.9, SW.cy - 1.2, 4.4, 2.4, `id="sw-knob" rx=".4" fill="#e9ecef"`);
-    s += circ(SW.cx, SW.cy, 14, `id="sw-anchor" fill="transparent"`);
+    s += chip(240, 44, 6, 6, 3, "", "", 1) + smd(250, 45, 2.6, 1.3) + smd(250, 48, 2.6, 1.3);
+    // capacitive POWER touch pad: copper ring, solder mask, power symbol (drawn upside down: the board is mirrored)
+    const { cx, cy } = PAD;
+    s += `<g id="sw" class="touch">`;
+    s += circ(cx, cy, 10, `id="touch-glow" fill="url(#g-glow)"`);
+    s += circ(cx, cy, 4.3, `fill="#0b0f0c" stroke="#d9b24a" stroke-width=".55" id="touch-ring"`);
+    s += circ(cx, cy, 3.3, `fill="none" stroke="#d9b24a" stroke-opacity=".35" stroke-width=".2"`);
+    s += `<path id="touch-icon" d="M${f(cx - 1.38)} ${f(cy + 1.16)} A1.8 1.8 0 1 1 ${f(cx + 1.38)} ${f(cy + 1.16)} M${f(cx)} ${f(cy + 2.4)} V${f(cy + 0.3)}"
+      fill="none" stroke="#E9ECEF" stroke-width=".42" stroke-linecap="round"/>`;
+    s += circ(cx, cy, 14, `id="sw-anchor" fill="transparent"`);
     s += `</g>`;
-    s += text(SW.cx, SW.cy - 4.4, "POWER", `class="silk b" font-size="1.9" text-anchor="middle"`);
-    s += text(SW.cx - 6.5, SW.cy + 5.4, "OFF", `class="silk" font-size="1.4"`) + text(SW.cx + 6.5, SW.cy + 5.4, "ON", `class="silk" font-size="1.4" text-anchor="end"`);
+    s += text(cx, cy + 6.6, "POWER", `class="silk b" font-size="1.6" text-anchor="middle"`);
+    s += text(cx, cy - 5.4, "touch", `class="silk" font-size="1.2" text-anchor="middle"`);
     s += led("pwr-led", 256, 47, "g", 0.9) + text(256, 51.2, "PWR", `class="silk" font-size="1.3" text-anchor="middle"`);
-    s += led("vbus-led", 281, 34, "o", 0.8) + text(281, 38, "VBUS", `class="silk" font-size="1.3" text-anchor="middle"`);
+    s += led("vbus-led", 283, 10.5, "o", 0.8) + text(280.6, 11, "VBUS", `class="silk" font-size="1.3" text-anchor="end"`);
     s += usbReceptacle(RECEPT.x, RECEPT.y, RECEPT.w, RECEPT.h);
-    s += text(286, 15.6, "USB-C PWR", `class="silk" font-size="1.5" text-anchor="end"`);
+    s += text(296, 16.4, "USB-C PWR", `class="silk" font-size="1.4" text-anchor="end"`);
     return s;
   }
 
@@ -306,7 +336,8 @@
 
   function lcd() {
     const m = LCD;
-    let s = rect(m.x, m.y, m.w, m.h, `rx="1.5" fill="#14492a" stroke="#0b2b18" stroke-width=".3"`);
+    let s = rect(m.x + 1, m.y - 2.4, m.w, m.h, `rx="1.5" fill="#000" opacity=".35"`) + rect(m.x, m.y - 1.1, m.w, m.h, `rx="1.5" fill="#0b2b18"`);
+    s += rect(m.x, m.y, m.w, m.h, `rx="1.5" fill="#14492a" stroke="#0b2b18" stroke-width=".3"`);
     for (let k = 0; k < 16; k++) s += circ(m.x + 4 + k * 2.54, m.y + 2.2, 0.55, `fill="#d9b24a"`);
     s += rect(m.x + 2, m.y + 5, m.w - 4, m.h - 8, `rx=".8" fill="#0b0d0b"`);
     s += rect(m.x + 4.5, m.y + 8, m.w - 9, m.h - 14, `id="lcd-glass" rx=".4"`);
@@ -332,12 +363,12 @@
         s += `<path d="${d}" class="trace"/>`;
         s += `<path d="${d}" pathLength="100" class="sig ${cls}" data-bus="${cls}"/>`;
       });
-      s += text(lx, ly, labels, `class="silk bus-label" font-size="1.7" transform="rotate(-90 ${lx} ${ly})"`);
+      s += text(lx, ly, labels, `class="silk bus-label" font-size="1.7" text-anchor="middle" transform="rotate(-90 ${lx} ${ly})"`);
     };
     s += `<path d="${pathD(RAIL)}" class="trace rail"/>`;
     s += `<path d="${pathD(RAIL)}" pathLength="100" class="sig pwr" data-bus="pwr"/>`;
-    bus(I2C, [-1.4, 1.4], "i2c", "I²C · SCL SDA", 143, 110);
-    bus(SPI, [-3.6, -1.2, 1.2, 3.6], "spi", "SPI · CS SCK MISO MOSI", 98.6, 121);
+    bus(I2C, [-1.4, 1.4], "i2c", "I²C · SCL SDA", 143, 103.5);
+    bus(SPI, [-3.6, -1.2, 1.2, 3.6], "spi", "SPI · CS SCK MISO MOSI", 98.6, 110);
     return s;
   }
 
@@ -374,8 +405,7 @@
         ${text(9.2, 0.9, "USB-C", `font-size="2.3" class="plug-txt" text-anchor="middle"`)}
         ${rect(18, -3.3, 6.5, 6.6, `rx="1.4" fill="#16181c"`)}
         ${[19.6, 21.2, 22.8].map((x) => rect(x, -3.3, 0.35, 6.6, `fill="#2c3036"`)).join("")}
-      </g>
-      ${circ(RECEPT.cx, RECEPT.cy, 0.01, `id="recept-anchor"`)}`;
+      </g>`;
   }
 
   function buildScene() {
@@ -385,19 +415,24 @@
     s += `<g id="world">`;
     s += rect(-3000, -3000, 6400, 6400, `fill="url(#p-wood)"`);
     s += circ(170, 120, 520, `fill="url(#g-lamp)"`);
-    // board shadow, then board
-    for (const [o, op] of [[9, 0.12], [6, 0.16], [3.5, 0.22], [1.8, 0.3]]) s += rect(-o * 0.4, o * 0.2, b.w + o * 0.8, b.h + o * 1.2, `rx="${6 + o}" fill="#000" opacity="${op}"`);
+    // board shadow, PCB edge (seen on the near side), then the mirrored board
+    for (const [o, op] of [[9, 0.12], [6, 0.16], [3.5, 0.22], [1.8, 0.3]]) s += rect(-o * 0.4, o * 0.2 + 2, b.w + o * 0.8, b.h + o * 1.2, `rx="${6 + o}" fill="#000" opacity="${op}"`);
+    s += rect(0, 2.2, b.w, b.h, `rx="6" fill="#20262d"`) + rect(0, 1.2, b.w, b.h, `rx="6" fill="#0d1014"`);
+    s += `<g id="board" transform="matrix(1 0 0 -1 0 ${b.h})">`;
+    flipText = true;
     s += rect(0, 0, b.w, b.h, `rx="6" fill="url(#g-board)" stroke="#2a2f36" stroke-width=".7"`);
     s += rect(5, 5, 285, 227, `rx="6" fill="none" stroke="#FFD100" stroke-width=".7"`);
-    s += text(10, 19, "UNI-DS v8", `class="silk b" font-size="8.4"`);
-    s += text(10.4, 25, "universal development system", `class="silk" font-size="2.2"`);
+    s += text(10, 21, "UNI-DS v8", `class="silk b" font-size="8.4"`);
+    s += text(10.4, 12.4, "universal development system", `class="silk" font-size="2.2"`);
     s += text(MCU.cx, 228.8, "REV 2026 · ivan.ruzavin()", `class="silk" font-size="1.9" text-anchor="middle"`);
     s += powerSupply() + codegrip() + tftFootprint() + traces();
     s += MB.map(socket).join("");
     s += lcd() + buttonArea() + pinArea();
     s += mcuCard() + eepromClick() + wifiClick();
-    s += rings("pwr-rings", SW.cx, SW.cy, 10, 3, "r-pwr") + rings("usb-rings", RECEPT.cx, RECEPT.cy, 8, 3, "r-usb");
-    s += wifiWaves() + plug();
+    s += rings("pwr-rings", PAD.cx, PAD.cy, 10, 3, "r-pwr") + rings("usb-rings", RECEPT.cx, RECEPT.cy, 8, 3, "r-usb");
+    s += wifiWaves();
+    flipText = false;
+    s += `</g>` + plug();
     s += `</g>`;
     return s;
   }
@@ -406,19 +441,84 @@
   let boot, svg, world, term, termBody, termTitle, cta, callout, stageEl, opts;
   let run = null; // { dead, cancels[] } for the running sequence
   const cam = { x: 0, y: 0, span: 400, tilt: 0, rot: 0, ox: 0, oy: 0 };
-  let W = 0, H = 0;
+  const look = { rot: 0, tilt: 0 }; // extra angle from dragging / the mouse on the start screen
+  let W = 0, H = 0, svgBox = "", hint;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   let plugPose = { x: 0, y: 0, a: 0 };
 
+  // The table is tilted away from the viewer with a real CSS perspective (rotateX around the screen centre).
+  // A tilted plane no longer covers the screen, so the <svg> grows upwards and sideways with the tilt;
+  // whatever is left above the far edge fades into the dark room.
   function applyCam() {
+    const tilt = clamp(cam.tilt + look.tilt, 0, 72), rot = cam.rot + look.rot;
+    const s = Math.sin((tilt * Math.PI) / 180), P = 1.4 * Math.max(W, H);
+    const above = (H / 2) * (1 + 2.4 * s), below = (H / 2) * (1 + 0.6 * s);
+    const EW = Math.ceil((W * 1.04 * (P + above * s)) / P), EH = Math.ceil(above + below);
+    const box = `${EW} ${EH} ${f(above)}`;
+    if (box !== svgBox) {
+      svgBox = box;
+      Object.assign(svg.style, { left: `${f((W - EW) / 2)}px`, top: `${f(H / 2 - above)}px`, width: `${EW}px`, height: `${EH}px`,
+        transformOrigin: `${f(EW / 2)}px ${f(above)}px` });
+      svg.setAttribute("viewBox", `0 0 ${EW} ${EH}`);
+    }
+    svg.style.transform = tilt > 0.05 ? `perspective(${Math.round(P)}px) rotateX(${f(tilt)}deg)` : "none";
     const p = Math.min(W, H) / cam.span;
-    const sx = W / 2 + cam.ox, sy = H / 2 + cam.oy;
-    const c = Math.cos((cam.tilt * Math.PI) / 180);
-    world.setAttribute("transform", `translate(${f(sx)} ${f(sy)}) scale(1 ${c.toFixed(4)}) rotate(${f(cam.rot)}) scale(${p.toFixed(4)}) translate(${f(-cam.x)} ${f(-cam.y)})`);
+    world.setAttribute("transform", `translate(${f(EW / 2 + cam.ox)} ${f(above + cam.oy)}) rotate(${f(rot)}) scale(${p.toFixed(4)}) translate(${f(-cam.x)} ${f(-cam.y)})`);
+  }
+
+  // Start screen: drag to tilt and turn the table, the mouse alone moves it a little.
+  function lookAround() {
+    const R = run, ac = new AbortController(), o = { signal: ac.signal };
+    const base = { rot: 0, tilt: 0 }, hover = { rot: 0, tilt: 0 };
+    let drag = null, moved = false, live = true;
+    const loop = () => {
+      if (!live) return;
+      look.rot += (base.rot + hover.rot - look.rot) * 0.1;
+      look.tilt += (base.tilt + hover.tilt - look.tilt) * 0.1;
+      applyCam();
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    boot.classList.add("looking");
+    hint.hidden = false;
+    boot.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      drag = { x: e.clientX, y: e.clientY, rot: base.rot, tilt: base.tilt };
+      moved = false;
+      boot.classList.add("grabbing");
+    }, o);
+    boot.addEventListener("pointermove", (e) => {
+      if (drag) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (Math.hypot(dx, dy) > 6) moved = true;
+        base.rot = clamp(drag.rot + dx * 0.12, -40, 40);
+        base.tilt = clamp(drag.tilt - dy * 0.12, 10 - cam.tilt, 70 - cam.tilt);
+      } else if (e.pointerType === "mouse") {
+        hover.rot = (e.clientX / W - 0.5) * 5;
+        hover.tilt = (e.clientY / H - 0.5) * -5;
+      }
+    }, o);
+    const up = () => { drag = null; boot.classList.remove("grabbing"); };
+    boot.addEventListener("pointerup", up, o);
+    boot.addEventListener("pointercancel", up, o);
+    // a drag that ends on the plug is not a click on it
+    boot.addEventListener("click", (e) => { if (moved) { moved = false; e.stopPropagation(); } }, { capture: true, signal: ac.signal });
+    const stop = () => {
+      live = false;
+      ac.abort();
+      boot.classList.remove("looking", "grabbing");
+      hint.hidden = true;
+      // keep the angle the visitor chose: the intro carries on from it
+      cam.rot += look.rot; cam.tilt += look.tilt;
+      look.rot = look.tilt = 0;
+    };
+    R.cancels.push(stop);
+    return stop;
   }
 
   function resize() {
     W = innerWidth; H = innerHeight;
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svgBox = "";
     applyCam();
     if (callout && !callout.hidden) placeCallout();
   }
@@ -431,7 +531,7 @@
     const d = `M${f(tx)} ${f(ty)} C${f(tx + 45 * c)} ${f(ty + 45 * s)} 420 300 640 360`;
     for (const id of ["cable", "cable-hi", "cable-sh"]) $("#" + id, svg).setAttribute("d", d);
     const tip = [x - 7.6 * c, y - 7.6 * s];
-    $("#usb-guide-line", svg).setAttribute("d", `M${f(tip[0])} ${f(tip[1])} L${RECEPT.x + RECEPT.w} ${RECEPT.cy}`);
+    $("#usb-guide-line", svg).setAttribute("d", `M${f(tip[0])} ${f(tip[1])} L${RECEPT.x + RECEPT.w} ${Y(RECEPT.cy)}`);
   }
 
   // abortable primitives: each rejects with ABORT once the run is finished or skipped
@@ -542,28 +642,30 @@
 
     // 1 · on the table
     stage(1, "power");
-    Object.assign(cam, { x: mobile ? 185 : 205, y: 128, span: mobile ? 330 : 400, tilt: 50, rot: -12, ox: 0, oy: 0 });
-    setPlug(342, 70, 26);
+    Object.assign(cam, { x: mobile ? 150 : 200, y: mobile ? Y(112) : Y(128), span: mobile ? 370 : 390, tilt: mobile ? 46 : 52, rot: -14, ox: 0, oy: 0 });
+    setPlug(338, 262, 18);
     applyCam();
     svg.classList.add("idle");
     cta.hidden = false;
     cta.focus({ preventScroll: true });
+    const stopLook = lookAround();
     await waitClick(cta, $("#plug", svg));
+    stopLook();
     cta.hidden = true;
     svg.classList.remove("idle");
 
     // plug it in: lift towards the edge, then slide straight into the receptacle
-    const p0 = { ...plugPose }, mid = { x: 312, y: 23.5, a: 3 };
-    camTo({ x: 262, y: 48, span: mobile ? 240 : 190, tilt: 40, rot: -8 }, 1500);
+    const p0 = { ...plugPose }, mid = { x: 312, y: Y(23.5), a: 4 };
+    camTo({ x: 262, y: Y(48), span: mobile ? 240 : 190, tilt: 44, rot: -8 }, 1500);
     await tween(850, (e) => setPlug(p0.x + (mid.x - p0.x) * e, p0.y + (mid.y - p0.y) * e, p0.a + (mid.a - p0.a) * e));
-    await tween(380, (e) => setPlug(mid.x + (296 - mid.x) * e, mid.y + (22.5 - mid.y) * e, mid.a * (1 - e)), easeIn);
+    await tween(380, (e) => setPlug(mid.x + (296 - mid.x) * e, mid.y + (Y(22.5) - mid.y) * e, mid.a * (1 - e)), easeIn);
     on("#vbus-led");
     on("#cg-led-2");
     svg.classList.add("plugged");
     await sleep(350);
 
-    // 2 · power switch
-    await camTo({ x: 258, y: 42, span: mobile ? 130 : 105, tilt: 30, rot: -5 }, 1300);
+    // 2 · POWER touch pad
+    await camTo({ x: PAD.cx - 10, y: Y(PAD.cy) - 6, span: mobile ? 130 : 105, tilt: 34, rot: -5 }, 1300);
     on("#pwr-rings", "show");
     callout.hidden = false;
     placeCallout();
@@ -571,7 +673,7 @@
     await waitClick(callout, $("#sw", svg));
     callout.hidden = true;
     on("#pwr-rings", "show", false);
-    on("#sw-knob", "on");
+    on("#sw", "on");
     await sleep(220);
     on("#pwr-led");
     bus("pwr", "on");
@@ -581,7 +683,7 @@
 
     // 3 · follow the power rail to the MCU, boot it
     stage(2, "boot · MCU");
-    await camAlong([...RAIL.slice(1, -1), [MCU.cx, MCU.cy]], 2800, { span: mobile ? 95 : 88, tilt: 0, rot: 0, ...termOffset() });
+    await camAlong([...W_RAIL.slice(1, -1), [MCU.cx, Y(MCU.cy)]], 2800, { span: mobile ? 95 : 88, tilt: 0, rot: 0, ...termOffset() });
     on("#mcu", "running");
     on("#mcu-led");
     on("#buttons", "chase");
@@ -603,7 +705,7 @@
     // 4 · I2C to the EEPROM click, read SSID and password
     stage(3, "I²C · EEPROM");
     bus("i2c", "on");
-    await camAlong([...I2C, [EEP.cx, EEP.cy + 2]], 2300, { span: mobile ? 70 : 62 });
+    await camAlong([...W_I2C, [EEP.cx, Y(EEP.cy + 2)]], 2300, { span: mobile ? 70 : 62 });
     on("#eep-led");
     termSection("i2c1 · mikroBUS 1 · EEPROM click", "i2c1 → mikroBUS 1");
     const mem = [...hex(SSID, 16), ...hex(PASS, 16)];
@@ -620,11 +722,11 @@
 
     // 5 · back to the MCU, then SPI to the Wi-Fi click
     bus("i2c", "rev");
-    await camAlong([...I2C.slice().reverse(), [MCU.cx, MCU.cy - 6]], 1900, { span: mobile ? 110 : 96 });
+    await camAlong([...W_I2C.slice().reverse(), [MCU.cx, Y(MCU.cy - 6)]], 1900, { span: mobile ? 110 : 96 });
     bus("i2c", false);
     stage(4, "SPI · Wi-Fi");
     bus("spi", "on");
-    await camAlong([...SPI, [WIFI.cx, WIFI.cy]], 2200, { span: mobile ? 80 : 70 });
+    await camAlong([...W_SPI, [WIFI.cx, Y(WIFI.cy)]], 2200, { span: mobile ? 80 : 70 });
     on("#wifi-led");
     termSection("spi2 · mikroBUS 2 · WiFi click (ESP32-C3)", "spi2 → mikroBUS 2");
     await typeLines([
@@ -646,7 +748,7 @@
     bus("spi", false);
     on("#waves");
     term.classList.remove("open");
-    await camTo({ x: ANT.x, y: ANT.y, span: mobile ? 150 : 135, ox: 0, oy: 0 }, 1500);
+    await camTo({ x: ANT.x, y: Y(ANT.y), span: mobile ? 150 : 135, ox: 0, oy: 0 }, 1500);
     await sleep(900);
     boot.classList.add("portal");
     const a = $("#ant-anchor", svg).getBoundingClientRect();
@@ -671,6 +773,8 @@
     termTitle.textContent = "";
     cta.hidden = true;
     callout.hidden = true;
+    hint.hidden = true;
+    look.rot = look.tilt = 0;
     lcdText("", "");
     resize();
   }
@@ -703,6 +807,11 @@
     cta = $("#boot-cta");
     callout = $("#boot-callout");
     stageEl = $("#boot-stage");
+    hint = document.createElement("div");
+    hint.className = "boot-hint";
+    hint.hidden = true;
+    hint.textContent = "drag to tilt and turn the table";
+    boot.appendChild(hint);
     $("#boot-skip").addEventListener("click", finish);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !boot.classList.contains("done")) finish(); });
     $("#replay-boot").addEventListener("click", () => { scrollTo(0, 0); start(); });
