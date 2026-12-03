@@ -71,6 +71,7 @@
         "middleware"
       ],
       "cv": false,
+      "anim": "sdk",
       "mono": "SDK v2"
     },
     {
@@ -86,6 +87,7 @@
         "CI"
       ],
       "cv": false,
+      "anim": "core",
       "mono": "CORE"
     },
     {
@@ -138,14 +140,15 @@
       "title": "TrustZone examples",
       "kind": "work",
       "url": "https://github.com/IvanRuzavin/trustzone_features",
-      "desc": "Arm TrustZone secure and non-secure projects on Renesas RA6M4 and RA8M1, driving an IPS Display 2 Click.",
+      "desc": "One TrustZone demo for Renesas RA4, RA6 and RA8: a Secure and a Non-secure program, NSC gateways, a check of the chip partition and Non-secure attacks the hardware must block, shown on an IPS Display 2 Click.",
       "tags": [
         "C",
         "TrustZone",
-        "RA6M4",
-        "RA8M1"
+        "Cortex-M33/M85",
+        "Renesas RA"
       ],
       "cv": true,
+      "anim": "tz",
       "mono": "TZ"
     },
     {
@@ -188,6 +191,7 @@
         "bare-metal"
       ],
       "cv": false,
+      "anim": "watch",
       "mono": "MAX32690"
     }
   ],

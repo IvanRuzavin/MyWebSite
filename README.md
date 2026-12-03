@@ -8,6 +8,9 @@ Plain HTML, CSS and JavaScript, no build step. Hosted on Firebase Hosting.
   Wi-Fi click (connect), and fly out through the Wi-Fi waves into the site
 - Interactive MCU planet: every vendor and architecture I bring up in mikroSDK, with live MCU counts
 - Skills drawn as an MCU pinout, projects with demos, career timeline
+- Animated project cards (`public/js/cards.js`, chosen by `"anim"` in `profile.json`): mikroSDK call path down
+  to the registers, CORE startup from reset to `main()`, the MAX32690 SmartWatch screens ported pixel for pixel
+  from its C code, and the TrustZone partition with blocked Non-secure attacks
 - The same data builds the website and the CV PDFs
 
 ## Layout

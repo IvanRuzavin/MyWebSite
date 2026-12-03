@@ -78,7 +78,9 @@ function renderSkills({ profile: p }) {
 function renderProjects({ profile: p, fill }) {
   const kindLabel = { work: "MikroE", personal: "personal", university: "university" };
   $("#project-grid").innerHTML = p.projects.map((x) => {
-    const media = x.media
+    const media = x.anim && window.ProjectAnims
+      ? `<div class="card-media anim" data-anim="${esc(x.anim)}" data-kind-label="${kindLabel[x.kind]}" aria-label="${esc(x.title)} animation"></div>`
+      : x.media
       ? `<div class="card-media"><img src="${esc(x.media)}" alt="${esc(x.title)} demo" loading="lazy"><span class="card-kind">${kindLabel[x.kind]}</span></div>`
       : `<div class="card-media placeholder"><span class="initials">${esc(x.mono || x.title)}</span><span class="card-kind">${kindLabel[x.kind]}</span></div>`;
     return `<article class="card reveal" data-kind="${esc(x.kind)}" id="project-${esc(x.key)}">${media}
@@ -86,6 +88,7 @@ function renderProjects({ profile: p, fill }) {
       <div class="tag-row">${x.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
       <a class="more" href="${esc(x.url)}" target="_blank" rel="noopener">View on GitHub →</a></div></article>`;
   }).join("");
+  document.querySelectorAll("#project-grid .card-media.anim").forEach((m) => window.ProjectAnims.mount(m, m.dataset.anim, m.dataset.kindLabel));
   $("#filters").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
