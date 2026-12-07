@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-06",
- "total": 12475,
+ "generated": "2026-12-07",
+ "total": 12502,
  "vendors": [
   {
    "key": "microchip",
@@ -89,7 +89,7 @@
   {
    "key": "hdsc",
    "name": "HDSC",
-   "mcus": 131,
+   "mcus": 137,
    "logo": true
   },
   {
@@ -101,13 +101,13 @@
   {
    "key": "cmsemicon",
    "name": "CMSemicon",
-   "mcus": 107,
+   "mcus": 110,
    "logo": true
   },
   {
    "key": "sonix",
    "name": "Sonix",
-   "mcus": 69,
+   "mcus": 87,
    "logo": true
   },
   {
@@ -139,7 +139,7 @@
   {
    "key": "ARM",
    "label": "Arm Cortex-M",
-   "mcus": 10086
+   "mcus": 10113
   },
   {
    "key": "RISCV",
