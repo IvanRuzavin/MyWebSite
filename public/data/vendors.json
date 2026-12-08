@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-07",
- "total": 12502,
+ "generated": "2026-12-08",
+ "total": 12531,
  "vendors": [
   {
    "key": "microchip",
@@ -75,15 +75,15 @@
    "logo": true
   },
   {
-   "key": "mindmotion",
-   "name": "MindMotion",
-   "mcus": 157,
+   "key": "geehy",
+   "name": "Geehy",
+   "mcus": 182,
    "logo": true
   },
   {
-   "key": "geehy",
-   "name": "Geehy",
-   "mcus": 153,
+   "key": "mindmotion",
+   "name": "MindMotion",
+   "mcus": 157,
    "logo": true
   },
   {
@@ -139,7 +139,7 @@
   {
    "key": "ARM",
    "label": "Arm Cortex-M",
-   "mcus": 10113
+   "mcus": 10142
   },
   {
    "key": "RISCV",
