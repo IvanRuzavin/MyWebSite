@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-08",
- "total": 12531,
+ "generated": "2026-12-09",
+ "total": 12729,
  "vendors": [
   {
    "key": "microchip",
@@ -17,7 +17,7 @@
   {
    "key": "stm",
    "name": "STMicro",
-   "mcus": 1326,
+   "mcus": 1462,
    "logo": true
   },
   {
@@ -53,13 +53,13 @@
   {
    "key": "holtek",
    "name": "Holtek",
-   "mcus": 353,
+   "mcus": 385,
    "logo": true
   },
   {
    "key": "toshiba",
    "name": "Toshiba",
-   "mcus": 312,
+   "mcus": 342,
    "logo": true
   },
   {
@@ -139,7 +139,7 @@
   {
    "key": "ARM",
    "label": "Arm Cortex-M",
-   "mcus": 10142
+   "mcus": 10340
   },
   {
    "key": "RISCV",
