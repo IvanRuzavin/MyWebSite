@@ -3,7 +3,6 @@
  *   sdk    mikroSDK v2: one API call travels APP -> DRV -> HAL -> HAL_LL -> register, on a different MCU each time
  *   core   CORE packages: reset -> vector table -> clock tree -> .data/.bss -> stack -> main()
  *   watch  ADI SmartWatch: the MAX32690 dashboard, ported from ui/clock_ui.c + ui/gfx.c (240x240, RGB565)
- *   tz     TrustZone demo: S / NSC / NS partition, a gateway call, and Non-secure attacks that the hardware blocks
  *
  * Each animation draws into a fixed 560 x 315 design box that is scaled to the card. */
 "use strict";
@@ -558,158 +557,217 @@
     };
   }
 
-  /* ================================================================ TrustZone */
-  const TZ_BOARDS = [
-    { board: "EK-RA6M4", mcu: "RA6M4 · Cortex-M33", regions: [["CODE FLASH", 512, 32, 480], ["DATA FLASH", 4, 0, 4], ["SRAM", 128, 0, 128]] },
-    { board: "EK-RA8M1", mcu: "RA8M1 · Cortex-M85", regions: [["CODE FLASH", 992, 32, 992], ["DATA FLASH", 2, 0, 10], ["SRAM0", 384, 0, 0], ["SRAM1", 0, 0, 512]] },
-    { board: "FPB-RA4E1", mcu: "RA4E1 · Cortex-M33", regions: [["CODE FLASH", 256, 32, 224], ["DATA FLASH", 4, 0, 4], ["SRAM", 64, 0, 64]] },
-  ];
-  const TZ_S = "#3FE07A", TZ_NSC = "#FFD23F", TZ_NS = "#FF4D5E";
-
-  function drawTz(ctx, t) {
-    bg(ctx, "#3FE07A");
-    const CYCLE = 10;
-    const n = Math.floor(t / CYCLE), k = t - n * CYCLE;
-    const B = TZ_BOARDS[n % TZ_BOARDS.length];
-
-    // the two worlds and the door between them
-    const box = (x, label, sub, color, lit) => {
-      rr(ctx, x, 30, 176, 42, 10);
-      ctx.fillStyle = "#11161D";
-      ctx.fill();
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = lit ? 1 : 0.55;
-      ctx.lineWidth = lit ? 2 : 1.2;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-      if (lit) glow(ctx, x + 88, 51, 80, color, 0.18);
-      txt(ctx, label, x + 14, 45, { size: 12, weight: 700, color });
-      txt(ctx, sub, x + 14, 61, { size: 9, color: "#8B949E" });
+  /* ================================================================ SoVa DigiFrame (64x64 LED matrix) */
+  // A pixel-for-pixel port of the clock screen in SoVa_DigiFrame firmware/src/digiframe64.c:
+  // the same RGB565 palette, 5x7 font, owl sprites, moon phase, stars, sun, rain and footer.
+  function digiAnim() {
+    const C = {
+      BLACK: 0x0000, GRAY: 0x8410, DIM: 0x318c, WHITE: 0xffff, PINK: 0xfc5d, PURPLE: 0xa2fd, DARK_PURPLE: 0x40ab,
+      CYAN: 0x7e7f, BLUE: 0x349f, DARK_BLUE: 0x096e, GREEN: 0x77ec, LEAF: 0x2b69, YELLOW: 0xffe0, ORANGE: 0xfc80,
+      RED: 0xf980, BARK: 0x8b63, BARK_DARK: 0x5142, RAIN_BLUE: 0x2c5f, STAR_DIM: 0x630e, OWL_BROWN: 0x8ac5,
+      OWL_DARK: 0x59a3, OWL_TAN: 0xc4ac, OWL_FACE: 0xee73, MOON_LIGHT: 0xffb9, MOON_MID: 0xc5d2,
+      MOON_SHADOW: 0x2126, LEAF_LIGHT: 0x6dea,
     };
-    const gwCall = seg(k, 1.8, 3.4), attack1 = seg(k, 3.6, 5.6), attack2 = seg(k, 5.8, 7.8);
-    box(14, "test_s · SECURE", "keys · boot · drivers", TZ_S, gwCall > 0.85 && gwCall < 1);
-    box(370, "test_ns · NON-SECURE", "the application", TZ_NS, k > 1.8 && k < 8);
-    rr(ctx, 236, 33, 88, 36, 8);
-    ctx.fillStyle = gwCall > 0.3 && gwCall < 1 ? "rgba(255,210,63,.22)" : "#11161D";
-    ctx.fill();
-    ctx.strokeStyle = TZ_NSC;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    txt(ctx, "NSC", 280, 45, { size: 11, weight: 800, color: TZ_NSC, align: "center" });
-    txt(ctx, "gateways", 280, 59, { size: 8.5, color: "#C9A227", align: "center" });
-
-    // partition bars
-    const x0 = 104, bw = 300, top = 94, rh = 22, gap = B.regions.length > 3 ? 12 : 22;
-    const reveal = ease(seg(k, 0.1, 1.5));
-    const geo = B.regions.map(([name, s, nsc, ns], i) => {
-      const sOnly = s, total = s + nsc + ns; // docs: S excludes the NSC part (S 256 + NSC 32 + NS 224)
-      const y = top + i * (rh + gap);
-      const ws = (bw * sOnly) / total, wn = (bw * nsc) / total, wns = (bw * ns) / total;
-      txt(ctx, name, 14, y + rh / 2, { size: 9.5, weight: 700, color: "#C9D1D9" });
-      rr(ctx, x0, y, bw, rh, 5);
-      ctx.fillStyle = "#0D1117";
-      ctx.fill();
-      ctx.save();
-      rr(ctx, x0, y, bw, rh, 5);
-      ctx.clip();
-      const clipW = bw * reveal;
-      ctx.beginPath();
-      ctx.rect(x0, y, clipW, rh);
-      ctx.clip();
-      ctx.fillStyle = TZ_S;
-      ctx.fillRect(x0, y, ws, rh);
-      ctx.fillStyle = TZ_NSC;
-      ctx.fillRect(x0 + ws, y, Math.max(nsc ? 3 : 0, wn), rh);
-      ctx.fillStyle = TZ_NS;
-      ctx.fillRect(x0 + ws + wn, y, wns, rh);
-      ctx.restore();
-      const sizes = [["S", s], ["NSC", nsc], ["NS", ns]].filter((v) => v[1]).map(([w, v]) => `${w} ${v}K`).join(" · ");
-      txt(ctx, sizes, x0 + bw + 10, y + rh / 2, { size: 8.5, color: "#8B949E" });
-      return { y, ws, wn, sOnly, ns };
-    });
-
-    // a dot flying from test_ns to a target, with a trail
-    const fly = (p, tx, ty, color) => {
-      const sx = 458, sy = 72, cx = (sx + tx) / 2 + 40, cy = Math.min(sy, ty) - 10;
-      const pt = (u) => [(1 - u) * (1 - u) * sx + 2 * (1 - u) * u * cx + u * u * tx, (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * cy + u * u * ty];
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([3, 4]);
-      ctx.beginPath();
-      for (let u = 0; u <= p; u += 0.04) { const [x, y] = pt(u); u ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-      ctx.stroke();
-      ctx.setLineDash([]);
-      const [x, y] = pt(p);
-      glow(ctx, x, y, 14, color, 0.9);
-      ctx.fillStyle = "#fff";
-      ctx.beginPath();
-      ctx.arc(x, y, 3.5, 0, Math.PI * 2);
-      ctx.fill();
+    const F = {
+      " ": [0, 0, 0, 0, 0, 0, 0], "0": [14, 17, 19, 21, 25, 17, 14], "1": [4, 12, 4, 4, 4, 4, 14], "2": [14, 17, 1, 2, 4, 8, 31],
+      "3": [30, 1, 1, 14, 1, 1, 30], "4": [2, 6, 10, 18, 31, 2, 2], "5": [31, 16, 16, 30, 1, 1, 30], "6": [14, 16, 16, 30, 17, 17, 14],
+      "7": [31, 1, 2, 4, 8, 8, 8], "8": [14, 17, 17, 14, 17, 17, 14], "9": [14, 17, 17, 15, 1, 1, 14], A: [14, 17, 17, 31, 17, 17, 17],
+      B: [30, 17, 17, 30, 17, 17, 30], C: [15, 16, 16, 16, 16, 16, 15], D: [30, 17, 17, 17, 17, 17, 30], E: [31, 16, 16, 30, 16, 16, 31],
+      F: [31, 16, 16, 30, 16, 16, 16], G: [15, 16, 16, 19, 17, 17, 15], H: [17, 17, 17, 31, 17, 17, 17], I: [14, 4, 4, 4, 4, 4, 14],
+      J: [7, 2, 2, 2, 18, 18, 12], K: [17, 18, 20, 24, 20, 18, 17], L: [16, 16, 16, 16, 16, 16, 31], M: [17, 27, 21, 21, 17, 17, 17],
+      N: [17, 25, 21, 19, 17, 17, 17], O: [14, 17, 17, 17, 17, 17, 14], P: [30, 17, 17, 30, 16, 16, 16], Q: [14, 17, 17, 17, 21, 18, 13],
+      R: [30, 17, 17, 30, 20, 18, 17], S: [15, 16, 16, 14, 1, 1, 30], T: [31, 4, 4, 4, 4, 4, 4], U: [17, 17, 17, 17, 17, 17, 14],
+      V: [17, 17, 17, 17, 17, 10, 4], W: [17, 17, 17, 21, 21, 21, 10], X: [17, 17, 10, 4, 10, 17, 17], Y: [17, 17, 10, 4, 4, 4, 4],
+      Z: [31, 1, 2, 4, 8, 16, 31], "!": [4, 4, 4, 4, 4, 0, 4], "?": [14, 17, 1, 2, 4, 0, 4], ":": [0, 4, 4, 0, 4, 4, 0],
+      ".": [0, 0, 0, 0, 0, 12, 12], "-": [0, 0, 0, 31, 0, 0, 0],
     };
-    const blocked = (x, y, p) => {
-      const r = 8 + 18 * p;
-      ctx.strokeStyle = TZ_NS;
-      ctx.globalAlpha = 1 - p * 0.6;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(x - 6, y - 6);
-      ctx.lineTo(x + 6, y + 6);
-      ctx.moveTo(x + 6, y - 6);
-      ctx.lineTo(x - 6, y + 6);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
+    const fb = new Uint16Array(64 * 64);
+    const put = (x, y, c) => { if (x >= 0 && y >= 0 && x < 64 && y < 64) fb[y * 64 + x] = c; };
+    const box = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(x + i, y + j, c); };
+    const hline = (x, y, w, c) => box(x, y, w, 1, c);
+    const char = (ch, x, y, s, c) => {
+      const rows = F[ch] || F[" "];
+      for (let r = 0; r < 7; r++) for (let b = 0; b < 5; b++) if (rows[r] & (1 << (4 - b))) box(x + b * s, y + r * s, s, s, c);
     };
+    const text = (s, x, y, sc, c) => { for (const ch of s) { char(ch, x, y, sc, c); x += sc * 6; } };
+    const center = (s, y, sc, c) => text(s, Math.trunc((64 - (s.length * 6 - 1) * sc) / 2), y, sc, c);
+    const right = (s, y, c) => text(s, 64 - (s.length * 6 - 1), y, 1, c);
+    const sprite = (rows, x, y, pal) => rows.forEach((row, r) => [...row].forEach((k, c) => { if (pal[k] !== undefined) put(x + c, y + r, pal[k]); }));
+    const shade = (c) => (c >> 1) & 0x7bef;
+    let frame = 0;
+    const slow = (n) => Math.floor(frame / n);
 
-    let status = ["SAU CONFIGURED · BOUNDARY: MATCH", TZ_S];
-    if (k >= 1.8 && k < 3.5) {
-      // tz_ns_started(): NS -> NSC -> S
-      const p = gwCall;
-      if (p < 0.5) fly(p * 2 * 0.999, 280, 51, TZ_NSC);
-      else {
-        const u = (p - 0.5) * 2, x = 236 - (236 - 190) * u;
-        glow(ctx, x, 51, 14, TZ_NSC, 0.9);
-        ctx.fillStyle = "#fff";
-        ctx.beginPath();
-        ctx.arc(x, 51, 3.5, 0, Math.PI * 2);
-        ctx.fill();
+    const cloud = (x, y, c) => sprite(["......HHHH.......", "...HHHHHHHH.HHH..", ".HHHHHHHHHHHHHHH.", "HHHHHHHHHHHHHHHHH",
+      "SSSSSSSSSSSSSSSSS", ".SSSSSSSSSSSSSSS."], x, y, { H: c, S: shade(c) });
+    function sun(x, y) {
+      const cx = x + 6, cy = y + 5;
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const d = dx * dx + dy * dy;
+        if (d <= 17) put(cx + dx, cy + dy, d >= 13 ? C.ORANGE : C.YELLOW);
       }
-      status = p < 0.85 ? ["tz_ns_started()  NS -> NSC -> S", TZ_NSC] : ["NSC CALL ALLOWED", TZ_S];
+      if ((slow(12) & 1) === 0) [[0, -6], [0, 6], [-6, 0], [6, 0]].forEach(([a, b]) => put(cx + a, cy + b, C.YELLOW));
+      else [[-5, -5], [5, -5], [-5, 5], [5, 5]].forEach(([a, b]) => put(cx + a, cy + b, C.ORANGE));
     }
-    const attack = (p, g, label, verdict) => {
-      const tx = x0 + Math.max(10, g.ws * 0.45), ty = g.y + rh / 2;
-      if (p < 0.6) fly(p / 0.6, tx, ty, TZ_NS);
-      else blocked(tx, ty, (p - 0.6) / 0.4);
-      status = p < 0.6 ? [label, TZ_NS] : [verdict, TZ_S];
+    const civil = (y, m, d) => { // days_from_civil()
+      y -= m <= 2 ? 1 : 0;
+      const era = Math.floor(y / 400), yoe = y - era * 400;
+      const doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+      return era * 146097 + yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy - 719468;
     };
-    const sramIdx = B.regions.findIndex((r) => r[0].startsWith("SRAM") && r[1] - r[2] > 0);
-    if (k >= 3.6 && k < 5.7 && geo[0].sOnly) attack(attack1, geo[0], "test_ns: LDR [0xC0DEF00D secret]", "SECUREFAULT: CAUGHT · READ: PASS");
-    if (k >= 5.8 && k < 7.9 && sramIdx >= 0) attack(attack2, geo[sramIdx], "test_ns: STR 0xA5A55A5A -> secret", "BUSFAULT: CAUGHT · WRITE: PASS");
-    if (k >= 7.9) status = ["ACCESS TEST SUMMARY · ALL REGIONS: PASS", TZ_S];
+    function moon(cx, cy, date) {
+      const COS = [100, 98, 91, 80, 66, 49, 29, 8, -13, -34, -53, -70, -83, -93, -99, -100, -97, -89, -77, -62, -44, -24, -3, 18, 38, 57, 73, 86, 95, 99];
+      let h = ((civil(date.getFullYear(), date.getMonth() + 1, date.getDate()) - civil(2000, 1, 6)) * 100) % 2953;
+      if (h < 0) h += 2953;
+      const age = Math.floor(h / 100), k = COS[age], waxing = age < 15;
+      const half = (yy) => { let w = 0; const rem = (25 - yy * yy) * 100; while ((w + 1) * (w + 1) <= rem) w++; return w; };
+      const lit = (dx, w) => (waxing ? dx * 1000 >= k * w : -dx * 1000 >= k * w);
+      for (let dy = -5; dy <= 5; dy++) {
+        const w = half(dy);
+        for (let dx = -5; dx <= 5; dx++) {
+          const d = dx * dx + dy * dy;
+          if (d > 27) continue;
+          put(cx + dx, cy + dy, !lit(dx, w) ? C.MOON_SHADOW : d >= 21 ? C.MOON_MID : C.MOON_LIGHT);
+        }
+      }
+      [[-2, -1], [1, 2], [2, -2]].forEach(([x, yy]) => { if (lit(x, half(yy))) put(cx + x, cy + yy, C.MOON_MID); });
+    }
+    function stars() {
+      const st = [[34, 22], [41, 31], [29, 34], [59, 39], [37, 40], [61, 22], [26, 25]], beat = slow(12);
+      st.forEach(([x, y], i) => put(x, y, (beat + i) % 3 === 0 ? C.WHITE : i & 1 ? C.STAR_DIM : C.GRAY));
+      const [x, y] = st[beat % 7];
+      put(x - 1, y, C.STAR_DIM); put(x + 1, y, C.STAR_DIM); put(x, y - 1, C.STAR_DIM); put(x, y + 1, C.STAR_DIM);
+    }
+    function rain() {
+      const beat = slow(10) % 4;
+      for (let i = 0; i < 7; i++) {
+        const x = 33 + i * 4, y = 30 + ((i * 5 + beat * 3) % 13);
+        put(x, y, C.RAIN_BLUE); put(x - 1, y + 1, C.DARK_BLUE);
+      }
+    }
+    const OWL = { D: C.OWL_DARK, B: C.OWL_BROWN, L: C.OWL_TAN, F: C.OWL_FACE, O: C.ORANGE };
+    const HEAD = [".D..........D.", ".DD........DD.", ".BDBBBBBBBBDB.", "BBFFFFBBFFFFBB", "BF....FF....FB", "BF....FF....FB",
+      "BF....OO....FB", "BFFFFFOOFFFFFB", ".BBFFFFFFFFBB.", "..BBBBBBBBBB.."];
+    const BODY = ["..BBBBBBBBBBBB..", ".DBBLLLLLLLLBBD.", "DDBLLBLLBLLLLBDD", "DDBLLLLLLLLLLBDD", "DDBLBLLBLLBLLBDD",
+      "DDBLLLLLLLLLLBDD", ".DBLLBLLBLLBLBD.", ".DDBLLLLLLLLBDD.", "..DDBBBBBBBBDD..", "...DD.O..O.DD..."];
+    function eye(x, y, look, night, closed) {
+      if (closed) { hline(x, y + 1, 4, C.OWL_DARK); hline(x, y + 2, 4, C.OWL_FACE); return; }
+      if (night) { box(x, y, 4, 3, C.YELLOW); box(x + 1 + look, y, 2, 2, C.BLACK); put(x + 1 + look, y, C.WHITE); }
+      else { hline(x, y, 4, C.OWL_BROWN); hline(x, y + 1, 4, C.YELLOW); box(x + 1, y + 1, 2, 1, C.BLACK); hline(x, y + 2, 4, C.OWL_FACE); }
+    }
+    function owl(x, y, night, umbrella) {
+      const beat = slow(8) % 8;
+      const look = night ? (beat === 1 || beat === 2 ? -1 : beat === 4 || beat === 5 ? 1 : 0) : 0;
+      const blink = night ? beat === 7 : beat === 3, hx = x + 1 + look;
+      box(0, y + 20, 31, 2, C.BARK); hline(0, y + 22, 28, C.BARK_DARK);
+      hline(24, y + 19, 3, C.BARK); put(27, y + 18, C.BARK);
+      box(27, y + 16, 3, 2, C.LEAF); put(30, y + 16, C.LEAF_LIGHT);
+      box(1, y + 18, 3, 2, C.LEAF); put(2, y + 17, C.LEAF_LIGHT);
+      sprite(BODY, x, y + 10, OWL);
+      sprite(HEAD, hx, y + 1, OWL);
+      eye(hx + 2, y + 5, look, night, blink);
+      eye(hx + 8, y + 5, look, night, blink);
+      if (umbrella) {
+        box(x + 17, y - 1, 1, 12, C.GRAY); put(x + 16, y + 10, C.GRAY);
+        hline(x + 6, y - 3, 15, C.PINK); hline(x + 3, y - 2, 21, C.PINK);
+        [8, 13, 18].forEach((dx) => put(x + dx, y - 2, C.PURPLE));
+        put(x + 3, y - 1, C.PURPLE); put(x + 23, y - 1, C.PURPLE);
+      }
+    }
+    const DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    function clockScreen(s, date) {
+      const hhmm = `${String(s.h).padStart(2, "0")}:${String(s.m).padStart(2, "0")}`;
+      center(hhmm, 2, 2, C.DARK_PURPLE);
+      center(hhmm, 1, 2, C.PINK);
+      hline(2, 18, 60, C.DARK_PURPLE);
+      if (s.sec > 0) hline(2, 18, s.sec, C.PURPLE);
+      put(2 + s.sec, 18, C.PINK);
+      for (let y = 20; y <= 44; y++) hline(0, y, 64, C.BLACK);
+      if (s.wx === "night") { stars(); moon(50, 27, date); }
+      else if (s.wx === "clear") { sun(44, 21); cloud(27, 29, C.GRAY); }
+      else { cloud(42, 21, C.GRAY); cloud(29, 27, C.DIM); rain(); }
+      owl(6, 22, s.wx === "night", s.wx === "rain");
+      hline(0, 46, 64, C.DARK_BLUE);
+      text(`${DOW[date.getDay()]} ${String(date.getDate()).padStart(2, "0")}`, 1, 48, 1, C.CYAN);
+      text(`${s.temp}C`, 1, 57, 1, C.ORANGE);
+      right(MON[date.getMonth()], 48, C.CYAN);
+      const aqi = String(s.aqi), vx = 64 - (aqi.length * 6 - 1);
+      text("AQI", vx - 2 - 17, 57, 1, C.GRAY);
+      text(aqi, vx, 57, 1, s.aqi <= 50 ? C.GREEN : s.aqi <= 100 ? C.YELLOW : C.ORANGE);
+      put(63, 0, C.GREEN);
+    }
+    function messageScreen(msg) {
+      const period = 64 + msg.length * 6;
+      center("MESSAGE", 5, 1, C.CYAN);
+      hline(0, 16, 64, C.PURPLE);
+      text(msg, 64 - (frame % period), 29, 1, C.PINK);
+      hline(0, 47, 64, C.PURPLE);
+      center("SOVA", 53, 1, C.GRAY);
+    }
 
-    // status line, like the IPS display footer, plus the status LED
-    const sy = DH - 30;
-    rr(ctx, 14, sy - 13, DW - 28, 26, 6);
-    ctx.fillStyle = "#0A0D12";
-    ctx.fill();
-    ctx.strokeStyle = "#21262D";
-    ctx.stroke();
-    txt(ctx, status[0], 28, sy, { size: 10.5, weight: 700, color: status[1] });
-    const ledOn = k >= 7.9;
-    if (ledOn) glow(ctx, DW - 34, sy, 16, TZ_S, 0.9);
-    ctx.fillStyle = ledOn ? TZ_S : "#173A1F";
-    ctx.beginPath();
-    ctx.arc(DW - 34, sy, 5, 0, Math.PI * 2);
-    ctx.fill();
-    txt(ctx, `${B.board}  ${B.mcu}`, DW - 50, sy, { size: 9, color: "#6E7681", align: "right" });
+    // One showcase cycle: night, day, rain (0.5 s frames, like the firmware), then the app's message.
+    const SCENES = [
+      { until: 9, wx: "night", h: 23, m: 41, sec0: 12, temp: 2, aqi: 38 },
+      { until: 18, wx: "clear", h: 14, m: 5, sec0: 30, temp: 9, aqi: 61 },
+      { until: 25, wx: "rain", h: 17, m: 20, sec0: 3, temp: 6, aqi: 44 },
+      { until: 32, msg: "HI FROM SOVA!" },
+    ];
+    const CYCLE = 32;
+    const panel = document.createElement("canvas");
+    panel.width = panel.height = 64 * 4;
+    const pg = panel.getContext("2d");
+    let lastKey = "";
+
+    function render(t) {
+      const k = t % CYCLE, date = new Date();
+      const i = SCENES.findIndex((s) => k < s.until), s = SCENES[i], start = i ? SCENES[i - 1].until : 0;
+      frame = s.msg ? Math.floor((k - start) / 0.05) : Math.floor(t / 0.5);
+      const key = `${i}:${frame}`;
+      if (key === lastKey) return;
+      lastKey = key;
+      fb.fill(0);
+      if (s.msg) messageScreen(s.msg);
+      else clockScreen({ ...s, sec: Math.min(59, s.sec0 + Math.floor(k - start)) }, date);
+      // LEDs as round dots on a black panel
+      pg.fillStyle = "#050607";
+      pg.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+        const c = fb[y * 64 + x];
+        const r = ((c >> 11) & 31) * 255 / 31, g = ((c >> 5) & 63) * 255 / 63, b = (c & 31) * 255 / 31;
+        pg.fillStyle = c ? `rgb(${r | 0},${g | 0},${b | 0})` : "#14171b";
+        pg.beginPath();
+        pg.arc(x * 4 + 2, y * 4 + 2, c ? 1.55 : 1.1, 0, Math.PI * 2);
+        pg.fill();
+      }
+    }
+
+    return (ctx, t) => {
+      bg(ctx, "#FC5DA8");
+      render(t);
+      const size = 236, x = (DW - size) / 2, y = (DH - size) / 2 + 4;
+      rr(ctx, x - 16, y - 16, size + 32, size + 32, 10); // 3D-printed frame
+      ctx.fillStyle = "#1A1C20";
+      ctx.fill();
+      ctx.strokeStyle = "#2E3238";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      glow(ctx, x + size / 2, y + size / 2, size * 0.75, "#FC5DA8", 0.08);
+      ctx.drawImage(panel, x, y, size, size);
+      ctx.strokeStyle = "rgba(255,255,255,.05)"; // seams between the four 32x32 panels
+      ctx.beginPath();
+      ctx.moveTo(x + size / 2, y); ctx.lineTo(x + size / 2, y + size);
+      ctx.moveTo(x, y + size / 2); ctx.lineTo(x + size, y + size / 2);
+      ctx.stroke();
+      txt(ctx, "EK-RA8D2", 30, DH - 22, { size: 10, weight: 700, color: "#8B949E" });
+      txt(ctx, "Zephyr", 30, DH - 38, { size: 9, color: "#484F58" });
+      txt(ctx, "4 panels · one FT900", DW - 30, DH - 22, { size: 9.5, color: "#6E7681", align: "right" });
+      txt(ctx, "Telegram · SoVa app", DW - 30, DH - 38, { size: 9, color: "#484F58", align: "right" });
+    };
   }
 
   /* ================================================================ mounting */
-  const ANIMS = { sdk: () => drawSdk, core: () => drawCore, watch: watchAnim, tz: () => drawTz };
-  const STILL = { sdk: 2.6, core: 5.6, watch: 4, tz: 4.9 }; // frame shown when motion is reduced
+  const ANIMS = { sdk: () => drawSdk, core: () => drawCore, watch: watchAnim, digiframe: digiAnim };
+  const STILL = { sdk: 2.6, core: 5.6, watch: 4, digiframe: 4 }; // frame shown when motion is reduced
 
   function pill(ctx, label) {
     if (!label) return;

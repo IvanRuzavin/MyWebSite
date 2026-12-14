@@ -154,7 +154,7 @@ def designed(p: dict, v: dict, n: dict, phone: str | None) -> str:
     )
     projects = "".join(
         f'<div class="proj"><span class="name"><a href="{esc(x["url"])}">{esc(x["title"])}</a></span> '
-        f'<span class="tags mono">· {esc(" · ".join(x["tags"]))}</span><br>{esc(fill(x["desc"], n))}</div>'
+        f'<span class="tags mono">· {esc(" · ".join(x["tags"]))}</span><br>{esc(fill(x.get("cvDesc", x["desc"]), n))}</div>'
         for x in p["projects"] if x.get("cv")
     )
     stats = "".join(
@@ -216,7 +216,7 @@ def ats(p: dict, v: dict, n: dict, phone: str | None) -> str:
         for e in p["experience"]
     )
     projects = "".join(
-        f'<li><b>{esc(x["title"])}</b> ({esc(x["url"].replace("https://", ""))}): {esc(fill(x["desc"], n))}</li>'
+        f'<li><b>{esc(x["title"])}</b> ({esc(x["url"].replace("https://", ""))}): {esc(fill(x.get("cvDesc", x["desc"]), n))}</li>'
         for x in p["projects"] if x.get("cv")
     )
     skills = "".join(f'<p><b>{esc(s["group"])}:</b> {esc(", ".join(s["items"]))}</p>' for s in p["skills"])

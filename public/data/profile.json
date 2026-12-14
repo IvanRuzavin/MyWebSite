@@ -31,7 +31,7 @@
         "Ported LVGL, TinyUSB, CycloneTCP Ethernet and FreeRTOS to mikroSDK for GCC, Clang and XC32 targets.",
         "Automated MikroE's daily product releases with GitHub Actions and Python, including change detection that skips unchanged packages.",
         "Implemented Arm TrustZone secure / non-secure support for Renesas RA, STM32 and NXP MCUs.",
-        "Maintained the Renesas partnership project: mikroSDK support for Renesas MCUs and a BLE smartwatch reference design.",
+        "Maintained the Renesas partnership project: mikroSDK support for Renesas MCUs and a BLE smartwatch reference design. Built two smartwatch demos (RA4M2 and MAX32690), both shown at the Renesas and Analog Devices booths at electronica 2026 in Munich.",
         "Implemented mikroBUS driver support for STM32 MCUs in Rust; contributed to Red Pitaya embedded Linux and the Click Shield for Red Pitaya."
       ]
     },
@@ -126,30 +126,33 @@
       "kind": "work",
       "url": "https://github.com/IvanRuzavin/Renesas_SmartWatch",
       "media": "media/smartwatch.webp",
-      "desc": "Bare-metal smartwatch on Renesas RA4M2 (Clicker 4): RTC, temperature and humidity, IPS display, stopwatch and BLE remote control through Click boards.",
+      "desc": "Bare-metal smartwatch on Renesas RA4M2 (Clicker 4): RTC, temperature and humidity, IPS display, stopwatch and BLE remote control through Click boards. Shown at the Renesas and Analog Devices booths at electronica 2026 in Munich.",
       "tags": [
         "C",
         "RA4M2",
         "BLE",
         "bare-metal"
       ],
-      "cv": true
+      "cv": true,
+      "cvDesc": "Bare-metal smartwatch on Renesas RA4M2 (Clicker 4): RTC, temperature and humidity, IPS display, stopwatch and BLE remote control through Click boards."
     },
     {
-      "key": "trustzone",
-      "title": "TrustZone examples",
-      "kind": "work",
-      "url": "https://github.com/IvanRuzavin/trustzone_features",
-      "desc": "One TrustZone demo for Renesas RA4, RA6 and RA8: a Secure and a Non-secure program, NSC gateways, a check of the chip partition and Non-secure attacks the hardware must block, shown on an IPS Display 2 Click.",
+      "key": "digiframe",
+      "title": "SoVa DigiFrame",
+      "kind": "personal",
+      "url": "https://github.com/IvanRuzavin/SoVa_DigiFrame",
+      "desc": "64x64 LED matrix clock on a Renesas EK-RA8D2 with Zephyr: four HUB75 panels on one Matrix RGB Click, weather and the real moon phase, controlled over Wi-Fi from Telegram and my SoVa Android app.",
       "tags": [
         "C",
-        "TrustZone",
-        "Cortex-M33/M85",
-        "Renesas RA"
+        "Zephyr",
+        "RA8D2",
+        "Wi-Fi",
+        "Kotlin"
       ],
-      "cv": true,
-      "anim": "tz",
-      "mono": "TZ"
+      "cv": false,
+      "anim": "digiframe",
+      "mono": "64x64",
+      "cvDesc": "64x64 LED matrix clock on a Renesas EK-RA8D2 with Zephyr: four HUB75 panels, weather and moon phase, controlled over Wi-Fi from Telegram and my SoVa Android app."
     },
     {
       "key": "graphics",
@@ -184,7 +187,7 @@
       "title": "ADI SmartWatch",
       "kind": "work",
       "url": "https://github.com/IvanRuzavin/ADI_SmartWatch",
-      "desc": "Bare-metal dashboard on Analog Devices MAX32690 with RTC 24, Thermo 21, Oximeter 5 and IPS Display 2 Click boards.",
+      "desc": "Bare-metal dashboard on Analog Devices MAX32690 with RTC 24, Thermo 21, Oximeter 5 and IPS Display 2 Click boards. Shown at the Renesas and Analog Devices booths at electronica 2026 in Munich.",
       "tags": [
         "C",
         "MAX32690",
@@ -240,6 +243,7 @@
       "group": "Platforms",
       "items": [
         "Bare-metal",
+        "Zephyr RTOS",
         "FreeRTOS",
         "Embedded Linux",
         "Arm TrustZone"
@@ -402,7 +406,7 @@
       ],
       [
         "RTOS",
-        "FreeRTOS & bare-metal"
+        "Zephyr, FreeRTOS, bare-metal"
       ],
       [
         "LINUX",
@@ -425,17 +429,19 @@
       "GPIO": [
         "mikrosdk",
         "smartwatch",
-        "adi"
+        "adi",
+        "digiframe"
       ],
       "UART": [
         "mikrosdk",
-        "rusty"
+        "rusty",
+        "digiframe"
       ],
       "SPI": [
         "mikrosdk",
         "smartwatch",
         "adi",
-        "trustzone"
+        "digiframe"
       ],
       "I2C": [
         "mikrosdk",
@@ -478,7 +484,8 @@
         "rusty"
       ],
       "RTOS": [
-        "mikrosdk"
+        "mikrosdk",
+        "digiframe"
       ],
       "LINUX": [
         "vision"
@@ -487,7 +494,7 @@
         "mikrosdk",
         "core",
         "smartwatch",
-        "trustzone"
+        "digiframe"
       ],
       "RUST": [
         "rusty"
