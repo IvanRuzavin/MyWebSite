@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-15",
- "total": 12729,
+ "generated": "2026-12-16",
+ "total": 12934,
  "vendors": [
   {
    "key": "microchip",
@@ -21,21 +21,21 @@
    "logo": true
   },
   {
+   "key": "nxp",
+   "name": "NXP",
+   "mcus": 1408,
+   "logo": true
+  },
+  {
    "key": "silabs",
    "name": "Silicon Labs",
    "mcus": 1217,
    "logo": true
   },
   {
-   "key": "nxp",
-   "name": "NXP",
-   "mcus": 1209,
-   "logo": true
-  },
-  {
    "key": "renesas",
    "name": "Renesas",
-   "mcus": 1097,
+   "mcus": 1103,
    "logo": true
   },
   {
@@ -139,7 +139,7 @@
   {
    "key": "ARM",
    "label": "Arm Cortex-M",
-   "mcus": 10340
+   "mcus": 10545
   },
   {
    "key": "RISCV",
