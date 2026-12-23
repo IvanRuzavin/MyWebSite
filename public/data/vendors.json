@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-22",
- "total": 12934,
+ "generated": "2026-12-23",
+ "total": 13308,
  "vendors": [
   {
    "key": "microchip",
@@ -29,7 +29,7 @@
   {
    "key": "silabs",
    "name": "Silicon Labs",
-   "mcus": 1217,
+   "mcus": 1259,
    "logo": true
   },
   {
@@ -47,7 +47,7 @@
   {
    "key": "gigadevice",
    "name": "GigaDevice",
-   "mcus": 663,
+   "mcus": 856,
    "logo": true
   },
   {
@@ -57,15 +57,15 @@
    "logo": true
   },
   {
-   "key": "toshiba",
-   "name": "Toshiba",
-   "mcus": 342,
+   "key": "arterytek",
+   "name": "Artery",
+   "mcus": 378,
    "logo": true
   },
   {
-   "key": "arterytek",
-   "name": "Artery",
-   "mcus": 275,
+   "key": "toshiba",
+   "name": "Toshiba",
+   "mcus": 342,
    "logo": true
   },
   {
@@ -75,15 +75,15 @@
    "logo": true
   },
   {
-   "key": "geehy",
-   "name": "Geehy",
-   "mcus": 182,
+   "key": "mindmotion",
+   "name": "MindMotion",
+   "mcus": 193,
    "logo": true
   },
   {
-   "key": "mindmotion",
-   "name": "MindMotion",
-   "mcus": 157,
+   "key": "geehy",
+   "name": "Geehy",
+   "mcus": 182,
    "logo": true
   },
   {
@@ -139,7 +139,7 @@
   {
    "key": "ARM",
    "label": "Arm Cortex-M",
-   "mcus": 10545
+   "mcus": 10919
   },
   {
    "key": "RISCV",
