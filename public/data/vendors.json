@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-23",
- "total": 13308,
+ "generated": "2026-12-24",
+ "total": 13340,
  "vendors": [
   {
    "key": "microchip",
@@ -17,13 +17,13 @@
   {
    "key": "stm",
    "name": "STMicro",
-   "mcus": 1462,
+   "mcus": 1463,
    "logo": true
   },
   {
    "key": "nxp",
    "name": "NXP",
-   "mcus": 1408,
+   "mcus": 1412,
    "logo": true
   },
   {
@@ -41,7 +41,7 @@
   {
    "key": "nuvoton",
    "name": "Nuvoton",
-   "mcus": 895,
+   "mcus": 904,
    "logo": true
   },
   {
@@ -71,7 +71,7 @@
   {
    "key": "abov",
    "name": "ABOV",
-   "mcus": 210,
+   "mcus": 228,
    "logo": true
   },
   {
@@ -139,7 +139,7 @@
   {
    "key": "ARM",
    "label": "Arm Cortex-M",
-   "mcus": 10919
+   "mcus": 10951
   },
   {
    "key": "RISCV",
