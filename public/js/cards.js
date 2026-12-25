@@ -4,7 +4,10 @@
  *   core   CORE packages: reset -> vector table -> clock tree -> .data/.bss -> stack -> main()
  *   watch  ADI SmartWatch: the MAX32690 dashboard, ported from ui/clock_ui.c + ui/gfx.c (240x240, RGB565)
  *
- * Each animation draws into a fixed 560 x 315 design box that is scaled to the card. */
+ *   sova   SoVa App: a phone switching between the five tabs of the app
+ *
+ * Each animation draws into a fixed 560 x 315 design box that is scaled to the card.
+ * Keep the top left corner (about 150 x 58) free: the .card-kind badge sits there. */
 "use strict";
 
 (function () {
@@ -98,15 +101,15 @@
     const api = n % 2 ? "uart" : "gpio";
     const rows = sdkRows(api, tg);
 
-    txt(ctx, "mikroSDK v2 · one API, every MCU", 20, 16.5, { size: 12, weight: 700, color: "#E6EDF3" });
-    rr(ctx, 262, 6, 156, 20, 10);
+    txt(ctx, "mikroSDK v2 · one API, every MCU", 145, 34, { size: 12, weight: 700, color: "#E6EDF3" });
+    rr(ctx, 384, 24, 156, 20, 10);
     ctx.fillStyle = "#161B22";
     ctx.fill();
     ctx.strokeStyle = "#30363D";
     ctx.stroke();
-    txt(ctx, `target  ${tg.mcu}`, 340, 16.5, { size: 11, weight: 700, color: "#CCEF00", align: "center" });
+    txt(ctx, `target  ${tg.mcu}`, 462, 34.5, { size: 11, weight: 700, color: "#CCEF00", align: "center" });
 
-    const x0 = 92, w = 448, h = 38, gap = 12, top = 42;
+    const x0 = 92, w = 448, h = 34, gap = 10, top = 64;
     const STEP = 0.42, START = 0.25;
     const wireX = 70;
     // wire between the layer tags
@@ -124,7 +127,7 @@
       const now = on && k < START + (i + 1) * STEP + 0.1;
       const fade = k > CYCLE - 0.45 ? 1 - seg(k, CYCLE - 0.45, CYCLE) : 1;
       // tag pill
-      rr(ctx, 12, y + 9, 48, 20, 10);
+      rr(ctx, 12, y + 7, 48, 20, 10);
       ctx.fillStyle = on ? L.color : "#161B22";
       ctx.globalAlpha = on ? fade : 1;
       ctx.fill();
@@ -132,7 +135,7 @@
       ctx.strokeStyle = L.color;
       ctx.lineWidth = 1;
       ctx.stroke();
-      txt(ctx, L.tag, 36, y + 19.5, { size: 9.5, weight: 700, align: "center", color: on && fade > 0.5 ? "#0D1117" : L.color });
+      txt(ctx, L.tag, 36, y + 17.5, { size: 9.5, weight: 700, align: "center", color: on && fade > 0.5 ? "#0D1117" : L.color });
       // node
       rr(ctx, x0, y, w, h, 10);
       ctx.fillStyle = now ? "rgba(255,255,255,.07)" : "#11161D";
@@ -142,8 +145,8 @@
       ctx.lineWidth = now ? 2 : 1;
       ctx.stroke();
       ctx.globalAlpha = 1;
-      txt(ctx, code, x0 + 14, y + 14, { size: 12.5, weight: 600, color: on ? "#F0F6FC" : "#6E7681", alpha: on ? 0.4 + 0.6 * fade : 1 });
-      txt(ctx, file, x0 + 14, y + 29, { size: 9, color: on ? L.color : "#484F58", alpha: on ? 0.4 + 0.6 * fade : 1 });
+      txt(ctx, code, x0 + 14, y + 12, { size: 12.5, weight: 600, color: on ? "#F0F6FC" : "#6E7681", alpha: on ? 0.4 + 0.6 * fade : 1 });
+      txt(ctx, file, x0 + 14, y + 26, { size: 9, color: on ? L.color : "#484F58", alpha: on ? 0.4 + 0.6 * fade : 1 });
       // branch from the wire
       ctx.strokeStyle = on ? L.color : "#30363D";
       ctx.lineWidth = 2;
@@ -223,8 +226,13 @@
     const tg = CORE_TARGETS[n % CORE_TARGETS.length];
     const step = CORE_STEPS.filter((s) => k >= s[0]).pop();
 
-    txt(ctx, "CORE · from reset to main()", 20, 16.5, { size: 12, weight: 700, color: "#E6EDF3" });
-    txt(ctx, tg.mcu, 418, 16.5, { size: 11, weight: 700, color: "#E2B04D", align: "right" });
+    txt(ctx, "CORE · from reset to main()", 145, 34, { size: 12, weight: 700, color: "#E6EDF3" });
+    txt(ctx, tg.mcu, 540, 34, { size: 11, weight: 700, color: "#E2B04D", align: "right" });
+
+    // everything below the header
+    ctx.save();
+    ctx.translate(22, 36);
+    ctx.scale(0.92, 0.92);
 
     // memory maps
     const mem = (x, label, parts, cap) => {
@@ -373,6 +381,7 @@
     ctx.strokeStyle = "#21262D";
     ctx.stroke();
     txt(ctx, "> " + step[1], 236, 285, { size: 10.5, weight: 600, color: step[2] });
+    ctx.restore();
   }
 
   /* ================================================================ ADI SmartWatch (MAX32690) */
@@ -744,7 +753,7 @@
     return (ctx, t) => {
       bg(ctx, "#FC5DA8");
       render(t);
-      const size = 236, x = (DW - size) / 2, y = (DH - size) / 2 + 4;
+      const size = 220, x = (DW - size) / 2 + 7, y = (DH - size) / 2 + 4;
       rr(ctx, x - 16, y - 16, size + 32, size + 32, 10); // 3D-printed frame
       ctx.fillStyle = "#1A1C20";
       ctx.fill();
@@ -778,7 +787,7 @@
       const turn = Math.floor(t / LEN) % WORDS.length, k = t % LEN, [word, action, reply] = WORDS[turn];
       const wake = k < 1.3, command = k > 2.4 && k < 3.4, talking = wake || command, awake = k > 1.3 && k < 3.6, acted = k > 3.6;
       bg(ctx, awake ? BLUE : LIME);
-      txt(ctx, "RA8M1 · CORTEX-M85", 24, 30, { size: 11, weight: 700, color: "#8B949E" });
+      txt(ctx, "RA8M1 · CORTEX-M85", 165, 37, { size: 11, weight: 700, color: "#8B949E" });
       // microphone signal
       const mid = 118;
       for (let i = 0; i < 46; i++) {
@@ -810,24 +819,246 @@
     };
   }
 
-  const ANIMS = { voice: voiceAnim, sdk: () => drawSdk, core: () => drawCore, watch: watchAnim, digiframe: digiAnim };
-  const STILL = { voice: 4.6, sdk: 2.6, core: 5.6, watch: 4, digiframe: 4 }; // frame shown when motion is reduced
+  /* ================================================================ SoVa App
+   * A phone going through the five tabs of the app (ui/SoVaApp.kt), dark Material 3 theme, Russian UI.
+   * The content is sample data. */
+  function sovaAnim() {
+    const M = { bg: "#141218", bar: "#211F26", card: "#2B2930", chip: "#4A4458", on: "#E6E0E9", dim: "#CAC4D0", line: "#49454F", pri: "#D0BCFF", onPri: "#381E72", mine: "#4F378B" };
+    // Material icons, 24x24
+    const TABS = [
+      { ru: "Чат", en: "Chat", note: "realtime, Firestore", icon: "M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z", draw: chat },
+      { ru: "Покупки", en: "Shopping", note: "shared list, prices", icon: "M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z", draw: shopping },
+      { ru: "Спорт", en: "Sport", note: "Health Connect", icon: "M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9l1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1l-5.2 2.2v4.7h2v-3.4l1.8-.7-1.6 8.1-4.9-1-.4 2 7 1.4z", draw: sport },
+      { ru: "Питание", en: "Nutrition", note: "diary and recipes", icon: "M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z", draw: food },
+      { ru: "Рамка", en: "DigiFrame", note: "remote control", icon: "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z", draw: frameTab },
+    ].map((x) => ({ ...x, path: new Path2D(x.icon) }));
+    // res/drawable/ic_launcher_foreground.xml
+    const OWL = [
+      ["#6D4C41", "M33,42 L35,24 L47,35 Z M75,42 L73,24 L61,35 Z"],
+      ["#5D4037", "M25,64 a7,15 0 1,0 14,0 a7,15 0 1,0 -14,0 Z M69,64 a7,15 0 1,0 14,0 a7,15 0 1,0 -14,0 Z"],
+      ["#8D6E63", "M30,58 a24,27 0 1,0 48,0 a24,27 0 1,0 -48,0 Z"],
+      ["#D7CCC8", "M41,71 a13,12 0 1,0 26,0 a13,12 0 1,0 -26,0 Z"],
+      ["#FFA000", "M42,85 a4,2 0 1,0 8,0 a4,2 0 1,0 -8,0 Z M58,85 a4,2 0 1,0 8,0 a4,2 0 1,0 -8,0 Z"],
+      ["#FFE0B2", "M33,50 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"],
+      ["#FFE0B2", "M53,50 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"],
+      ["#FFFFFF", "M37,50 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z"],
+      ["#3E2723", "M40,51 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z"],
+      ["#FFFFFF", "M44,49 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0 Z"],
+      ["#FFA000", "M50,57 L58,57 L54,64 Z"],
+    ].map(([c, d]) => [c, new Path2D(d)]);
+    const WINK = new Path2D("M57,51 Q64,57 71,51");
 
-  function pill(ctx, label) {
-    if (!label) return;
-    ctx.font = `700 9.5px ${MONO}`;
-    const s = label.toUpperCase().split("").join(String.fromCharCode(8202)); // hair spaces, like the badge's letter-spacing
-    const w = ctx.measureText(s).width + 20, x = DW - 12 - w;
-    rr(ctx, x, 6, w, 20, 10);
-    ctx.fillStyle = "rgba(13,17,23,.85)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(204,239,0,.55)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    txt(ctx, s, x + w / 2, 16.5, { size: 9.5, weight: 700, color: "#CCEF00", align: "center" });
+    const SW = 190, BAR = 25, NAV = 38, SH = 287, CH = SH - BAR - NAV; // screen, top bar, navigation, content
+    const LEN = 3.4, SLIDE = 0.35;
+    const fill = (ctx, x, y, w, h, r, c) => { rr(ctx, x, y, w, h, r); ctx.fillStyle = c; ctx.fill(); };
+    const say = (ctx, s, x, y, size, o = {}) => txt(ctx, s, x, y, { font: SANS, color: M.on, size, ...o });
+    const bar = (ctx, x, y, w, p, c = M.pri) => {
+      fill(ctx, x, y, w, 5, 2.5, M.line);
+      if (p > 0.03) fill(ctx, x, y, w * p, 5, 2.5, c);
+    };
+    const icon = (ctx, path, x, y, size, c) => {
+      ctx.save();
+      ctx.translate(x - size / 2, y - size / 2);
+      ctx.scale(size / 24, size / 24);
+      ctx.fillStyle = c;
+      ctx.fill(path);
+      ctx.restore();
+    };
+
+    // every tab draws into SW x CH; k = seconds since it opened
+    function chat(ctx, k) {
+      const MSG = [
+        [0, "Что купить домой?", 112, "18:02"],
+        [1, "Молоко и яблоки 🍎", 120, "18:03", 0.5],
+        [0, "Уже в списке 👍", 104, "18:04", 1.1],
+        [1, "Отправь сову на рамку 🦉", 146, "18:05", 1.9],
+      ];
+      MSG.forEach(([mine, s, w, time, at = -1], i) => {
+        const p = ease(seg(k, at, at + 0.25));
+        if (p <= 0) return;
+        const y = 8 + i * 43 + (1 - p) * 10, x = mine ? SW - 8 - w : 30;
+        if (!mine) { fill(ctx, 8, y + 18, 18, 18, 9, M.chip); say(ctx, "🦉", 17, y + 27.5, 10, { align: "center" }); }
+        fill(ctx, x, y, w, 36, 10, mine ? M.mine : M.card);
+        say(ctx, s, x + 9, y + 13, 10.5);
+        say(ctx, time, x + w - 8, y + 27, 7.5, { align: "right", color: M.dim });
+      });
+      rr(ctx, 8, CH - 34, SW - 40, 27, 7);
+      ctx.strokeStyle = M.line;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      say(ctx, "Сообщение", 18, CH - 20, 10, { color: M.dim });
+      say(ctx, "➤", SW - 17, CH - 20, 13, { align: "center", color: M.pri });
+    }
+    function shopping(ctx, k) {
+      const ITEMS = [["Молоко · 2 л", "в прошлый раз 320 дин.", 0.8], ["Яблоки · 1 кг", "в прошлый раз 150 дин.", 1.6], ["Хлеб", "в прошлый раз 95 дин.", 2.3], ["Кофе", "в прошлый раз 690 дин.", 99]];
+      const bought = ITEMS.filter((x) => k > x[2]).length;
+      say(ctx, "Купить (4)", 32, 13, 9.5, { align: "center", weight: 700, color: M.pri });
+      say(ctx, "Все продукты", 98, 13, 9.5, { align: "center", color: M.dim });
+      say(ctx, "История", 160, 13, 9.5, { align: "center", color: M.dim });
+      ctx.fillStyle = M.line; ctx.fillRect(0, 25, SW, 1);
+      ctx.fillStyle = M.pri; ctx.fillRect(6, 24, 52, 2);
+      ITEMS.forEach(([name, price, at], i) => {
+        const y = 36 + i * 36, on = k > at;
+        rr(ctx, 11, y + 6, 14, 14, 3);
+        if (on) { ctx.fillStyle = M.pri; ctx.fill(); } else { ctx.strokeStyle = M.dim; ctx.lineWidth = 1.5; ctx.stroke(); }
+        if (on) {
+          ctx.strokeStyle = M.onPri; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(14, y + 13); ctx.lineTo(17, y + 16); ctx.lineTo(22, y + 10); ctx.stroke();
+        }
+        say(ctx, name, 35, y + 8, 11.5, { color: on ? M.dim : M.on });
+        if (on) { const w = ctx.measureText(name).width; ctx.fillStyle = M.dim; ctx.fillRect(35, y + 8, w * ease(seg(k, at, at + 0.2)), 1); }
+        say(ctx, price, 35, y + 22, 8.5, { color: M.dim });
+      });
+      if (bought) {
+        fill(ctx, 10, CH - 36, 134, 27, 13.5, M.pri);
+        say(ctx, `Завершить покупки (${bought})`, 77, CH - 22, 9.5, { align: "center", weight: 600, color: M.onPri });
+      }
+      fill(ctx, SW - 38, CH - 40, 30, 30, 9, M.mine);
+      say(ctx, "+", SW - 23, CH - 25, 18, { align: "center" });
+    }
+    function sport(ctx, k) {
+      const p = ease(seg(k, 0.2, 1.6)), steps = Math.round(8640 * p);
+      fill(ctx, 8, 6, SW - 16, 46, 10, M.card);
+      say(ctx, "Уровень 7", 18, 20, 11, { weight: 700 });
+      say(ctx, "640 / 900 XP", SW - 18, 20, 8.5, { align: "right", color: M.dim });
+      bar(ctx, 18, 36, SW - 36, 0.71 * p);
+      fill(ctx, 8, 58, SW - 16, 86, 10, M.card);
+      say(ctx, "Сегодня", 18, 71, 9.5, { color: M.dim });
+      const n = String(steps).replace(/\B(?=(\d{3})+$)/g, " ");
+      say(ctx, n, 18, 90, 19, { weight: 800 });
+      const w = ctx.measureText(n).width;
+      say(ctx, "/ 10 000 шагов", 23 + w, 93, 9, { color: M.dim });
+      bar(ctx, 18, 105, SW - 36, 0.864 * p);
+      say(ctx, "🔥 412 ккал", 18, 128, 9.5);
+      say(ctx, "⏱️ 46 мин", SW - 18, 128, 9.5, { align: "right" });
+      fill(ctx, 8, 150, SW - 16, 66, 10, M.card);
+      say(ctx, "Сон 😴", 18, 164, 9.5, { color: M.dim });
+      say(ctx, "7 ч 42 мин", SW - 18, 164, 11, { weight: 700, align: "right" });
+      let x = 18;
+      [[0.2, "#3F51B5", "Глуб."], [0.52, "#64B5F6", "Лёгк."], [0.23, "#9C27B0", "REM"], [0.05, "#FFB74D", ""]].forEach(([f, c, label]) => {
+        const len = (SW - 36) * f;
+        ctx.fillStyle = c;
+        ctx.fillRect(x, 178, len * p, 11);
+        if (label) say(ctx, label, x, 202, 8, { color: M.dim });
+        x += len;
+      });
+    }
+    function food(ctx, k) {
+      const p = ease(seg(k, 0.2, 1.4)), added = k > 1.9, eaten = Math.round(1240 * p) + (added ? 320 : 0);
+      fill(ctx, 8, 6, SW - 16, 76, 10, M.card);
+      [["2000", "цель"], [`−${eaten}`, "съедено"], ["+412", "сожжено"], [String(2412 - eaten), "осталось"]].forEach(([v, label], i) => {
+        const x = 29 + i * 44;
+        say(ctx, v, x, 21, 12, { weight: 700, align: "center", color: i === 3 ? M.pri : M.on });
+        say(ctx, label, x, 35, 8, { align: "center", color: M.dim });
+      });
+      bar(ctx, 18, 47, SW - 36, eaten / 2412);
+      say(ctx, "Белки 74 г · Углеводы 150 г · Жиры 48 г", SW / 2, 67, 8, { align: "center", color: M.dim });
+      [["🍳 Завтрак", "Овсянка с ягодами", 420], ["🍲 Обед", "Курица с рисом", 820], ["🥗 Ужин", "Салат с тунцом", added ? 320 : 0]].forEach(([meal, dish, kcal], i) => {
+        const y = 90 + i * 44;
+        say(ctx, meal, 12, y + 10, 11.5, { weight: 600 });
+        if (kcal) { say(ctx, `${kcal} ккал`, SW - 32, y + 10, 9, { align: "right" }); say(ctx, dish, 12, y + 26, 9.5, { color: M.dim }); }
+        fill(ctx, SW - 25, y + 3, 14, 14, 7, M.pri);
+        say(ctx, "+", SW - 18, y + 9.5, 12, { align: "center", weight: 700, color: M.onPri });
+        ctx.fillStyle = M.line;
+        ctx.fillRect(8, y + 38, SW - 16, 1);
+      });
+    }
+    function frameTab(ctx, k) {
+      const pic = k < 1 ? 0 : k < 2.1 ? 1 : 2, now = ["❤️ Сердце", "🦉 Совушки", "🌈 Радуга"][pic];
+      fill(ctx, 8, 6, SW - 16, 56, 10, M.card);
+      say(ctx, "SoVa DigiFrame 🦉", 18, 19, 10.5, { weight: 700 });
+      fill(ctx, 18, 31, 7, 7, 3.5, "#3FB950");
+      say(ctx, "В сети", 30, 35, 9.5);
+      say(ctx, `Сейчас: ${now}`, 18, 51, 9.5, { color: M.dim });
+      fill(ctx, 8, 68, SW - 16, 88, 10, M.card);
+      say(ctx, "Картинка", 18, 81, 10.5, { weight: 700 });
+      [["❤️ Сердце", 18, 92, 72], ["🦉 Совушки", 95, 92, 78], ["🌈 Радуга", 18, 123, 72], ["✨ Звёзды", 95, 123, 72]].forEach(([s, x, y, w], i) => {
+        rr(ctx, x, y, w, 25, 7);
+        if (i === pic) { ctx.fillStyle = M.chip; ctx.fill(); }
+        ctx.strokeStyle = i === pic ? M.chip : M.line;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        say(ctx, s, x + w / 2, y + 13, 9.5, { align: "center" });
+      });
+      const v = 0.45 + 0.35 * ease(seg(k, 2.2, 3));
+      fill(ctx, 8, 162, SW - 16, 54, 10, M.card);
+      say(ctx, "Яркость", 18, 176, 10.5, { weight: 700 });
+      say(ctx, `${Math.round(v * 100)}%`, SW - 18, 176, 10.5, { align: "right" });
+      bar(ctx, 18, 195, SW - 36, v);
+      fill(ctx, 18 + (SW - 36) * v - 2, 189, 4, 17, 2, M.pri);
+    }
+
+    return (ctx, t) => {
+      const n = Math.floor(t / LEN), k = t - n * LEN, cur = n % TABS.length, prev = (cur + TABS.length - 1) % TABS.length;
+      const slide = n ? ease(seg(k, 0, SLIDE)) : 1;
+      bg(ctx, "#D0BCFF");
+
+      // left: the app and its tabs
+      ctx.save();
+      ctx.translate(8, 50);
+      ctx.scale(0.78, 0.78);
+      OWL.forEach(([c, path]) => { ctx.fillStyle = c; ctx.fill(path); });
+      ctx.strokeStyle = "#3E2723";
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.stroke(WINK);
+      ctx.restore();
+      txt(ctx, "SoVa", 86, 86, { size: 26, weight: 800, font: SANS, color: "#F0F6FC" });
+      txt(ctx, "private app for two", 87, 108, { size: 11, color: "#8B949E" });
+      TABS.forEach((tab, i) => {
+        const y = 150 + i * 31, on = i === cur;
+        if (on) fill(ctx, 22, y - 14, 266, 28, 8, "rgba(208,188,255,.13)");
+        icon(ctx, tab.path, 40, y, 15, on ? M.pri : "#6E7681");
+        txt(ctx, tab.en, 58, y, { size: 13.5, weight: 700, font: SANS, color: on ? "#F0F6FC" : "#8B949E" });
+        txt(ctx, tab.note, 280, y, { size: 10.5, color: on ? M.pri : "#6E7681", align: "right" });
+      });
+
+      // right: the phone
+      const X = 336, Y = 14;
+      fill(ctx, X - 6, Y - 6, SW + 12, SH + 12, 20, "#050507");
+      ctx.strokeStyle = "#3A3A42";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.save();
+      rr(ctx, X, Y, SW, SH, 15);
+      ctx.clip();
+      ctx.translate(X, Y);
+      ctx.fillStyle = M.bg;
+      ctx.fillRect(0, 0, SW, SH);
+      const page = (tab, dx, at) => {
+        ctx.save();
+        ctx.translate(dx, 0);
+        say(ctx, tab.ru, SW / 2, 14, 12.5, { align: "center", weight: 600 });
+        ctx.translate(0, BAR);
+        tab.draw(ctx, at);
+        ctx.restore();
+      };
+      if (slide < 1) page(TABS[prev], -SW * slide, LEN);
+      page(TABS[cur], SW * (1 - slide), k);
+      // navigation bar; the next tab is tapped just before the switch
+      ctx.fillStyle = M.bar;
+      ctx.fillRect(0, SH - NAV, SW, NAV);
+      TABS.forEach((tab, i) => {
+        const x = (SW / 5) * (i + 0.5), y = SH - NAV + 13, on = i === cur;
+        if (on) fill(ctx, x - 15, y - 9, 30, 18, 9, M.chip);
+        icon(ctx, tab.path, x, y, 12, on ? "#E8DEF8" : M.dim);
+        say(ctx, tab.ru, x, SH - 9, 7.8, { align: "center", weight: on ? 700 : 500, color: on ? M.on : M.dim });
+      });
+      const tap = seg(k, LEN - 0.3, LEN);
+      if (tap > 0) {
+        ctx.fillStyle = `rgba(208,188,255,${0.45 * (1 - tap)})`;
+        ctx.beginPath();
+        ctx.arc((SW / 5) * (((cur + 1) % 5) + 0.5), SH - NAV + 15, 5 + 15 * tap, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
   }
 
-  function mount(host, kind, label) {
+  const ANIMS = { voice: voiceAnim, sdk: () => drawSdk, core: () => drawCore, watch: watchAnim, digiframe: digiAnim, sova: sovaAnim };
+  const STILL = { voice: 4.6, sdk: 2.6, core: 5.6, watch: 4, digiframe: 4, sova: 2.6 }; // frame shown when motion is reduced
+
+  function mount(host, kind) {
     if (!ANIMS[kind]) return;
     const draw = ANIMS[kind]();
     const cv = document.createElement("canvas");
@@ -845,7 +1076,6 @@
       ctx.translate((W - DW * s) / 2, (H - DH * s) / 2);
       ctx.scale(s, s);
       draw(ctx, t);
-      pill(ctx, label);
     };
     const frame = (now) => {
       if (!running) return;

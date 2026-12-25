@@ -176,7 +176,7 @@
     {
       "key": "zephyr",
       "title": "Clickable Zephyr",
-      "kind": "personal",
+      "kind": "work",
       "url": "https://github.com/IvanRuzavin/Clickable_Zephyr",
       "desc": "MikroE Click boards on Zephyr RTOS with the existing mikroSDK click libraries, unmodified: a thin compatibility layer over the Zephyr drivers, and definitions for 80 mikroBUS boards generated from mikroSDK. Includes an 11-lesson Zephyr course.",
       "tags": [
@@ -202,6 +202,7 @@
         "Health Connect"
       ],
       "cv": false,
+      "anim": "sova",
       "mono": "SoVa"
     },
     {
