@@ -766,8 +766,52 @@
   }
 
   /* ================================================================ mounting */
-  const ANIMS = { sdk: () => drawSdk, core: () => drawCore, watch: watchAnim, digiframe: digiAnim };
-  const STILL = { sdk: 2.6, core: 5.6, watch: 4, digiframe: 4 }; // frame shown when motion is reduced
+  /* ============================================================= VoiceCommander
+   * Speech -> recognizer -> reply and command: "Эй, Сова!" wakes it, then one word acts on the DigiFrame. */
+  function voiceAnim() {
+    const LIME = "#CCEF00", BLUE = "#4C9AFF";
+    const WORDS = [["Погода", "weather screen", "Показываю погоду."], ["Ярче", "brightness +25%", "Делаю ярче."], ["Сердце", "beating heart", "Показываю сердце."]];
+    const HEART = ["01100110", "11111111", "11111111", "01111110", "00111100", "00011000"];
+    const SUN = ["10011001", "01000010", "00111100", "10111101", "00111100", "01000010", "10011001"];
+    const LEN = 6;
+    return (ctx, t) => {
+      const turn = Math.floor(t / LEN) % WORDS.length, k = t % LEN, [word, action, reply] = WORDS[turn];
+      const wake = k < 1.3, command = k > 2.4 && k < 3.4, talking = wake || command, awake = k > 1.3 && k < 3.6, acted = k > 3.6;
+      bg(ctx, awake ? BLUE : LIME);
+      txt(ctx, "RA8M1 · CORTEX-M85", 24, 30, { size: 11, weight: 700, color: "#8B949E" });
+      // microphone signal
+      const mid = 118;
+      for (let i = 0; i < 46; i++) {
+        const v = Math.abs(Math.sin(i * 0.9 + t * 9) * Math.sin(i * 0.31 + t * 4)) * Math.sin((i / 45) * Math.PI);
+        const h = 2 + (talking ? 44 * v : 3 * v);
+        ctx.fillStyle = talking ? LIME : "rgba(139,148,158,.6)";
+        rr(ctx, 24 + i * 6.2, mid - h, 3.4, h * 2, 1.6);
+        ctx.fill();
+      }
+      const said = wake ? "«Эй, Сова!»" : awake && k < 2.4 ? "🔊 Слушаю." : k < 3.6 ? `«${word}»` : `🔊 ${reply}`;
+      txt(ctx, said, 24, 196, { size: 22, weight: 800, font: SANS, color: "#F0F6FC" });
+      // recognizer score
+      const score = wake ? seg(k, 0.3, 1.2) : k > 2.4 ? seg(k, 2.5, 3.3) : 0;
+      rr(ctx, 24, 226, 280, 8, 4); ctx.fillStyle = "rgba(139,148,158,.22)"; ctx.fill();
+      if (score > 0.03) { rr(ctx, 24, 226, 280 * score * 0.96, 8, 4); ctx.fillStyle = score > 0.7 ? LIME : BLUE; ctx.fill(); }
+      txt(ctx, awake ? "listening for a command" : acted ? `Wi-Fi → ${action}` : "keyword CNN, offline", 24, 256, { size: 12, color: acted ? LIME : "#8B949E" });
+      // the frame
+      const X = 372, Y = 82, C = 18, art = acted ? (turn === 2 ? HEART : SUN) : null;
+      rr(ctx, X - 12, Y - 12, 8 * C + 24, 8 * C + 24, 12); ctx.fillStyle = "#05070A"; ctx.fill();
+      ctx.strokeStyle = "#30363D"; ctx.lineWidth = 2; ctx.stroke();
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const on = art && art[r - 1]?.[c] === "1";
+        ctx.fillStyle = on ? (turn === 2 ? "#FF5C7A" : "#FFC83D") : "rgba(139,148,158,.16)";
+        ctx.globalAlpha = on ? (turn === 1 ? 0.45 + 0.55 * seg(k, 3.8, 4.8) : 0.8 + 0.2 * Math.sin(t * 5)) : 1;
+        ctx.beginPath(); ctx.arc(X + C * (c + 0.5), Y + C * (r + 0.5), 6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      txt(ctx, "SoVa DigiFrame", X + 4 * C, Y + 8 * C + 32, { size: 11, weight: 600, align: "center", color: "#8B949E" });
+    };
+  }
+
+  const ANIMS = { voice: voiceAnim, sdk: () => drawSdk, core: () => drawCore, watch: watchAnim, digiframe: digiAnim };
+  const STILL = { voice: 4.6, sdk: 2.6, core: 5.6, watch: 4, digiframe: 4 }; // frame shown when motion is reduced
 
   function pill(ctx, label) {
     if (!label) return;

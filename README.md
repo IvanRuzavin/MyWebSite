@@ -13,7 +13,7 @@ Plain HTML, CSS and JavaScript, no build step. Hosted on Firebase Hosting.
 - Skills drawn as an MCU pinout, projects with demos, career timeline
 - Animated project cards (`public/js/cards.js`, chosen by `"anim"` in `profile.json`): mikroSDK call path down
   to the registers, CORE startup from reset to `main()`, and the MAX32690 SmartWatch screens ported pixel for pixel
-  from its C code, and the SoVa DigiFrame 64x64 LED clock (night, day, rain and a scrolling message) redrawn from its firmware
+  from its C code, and the SoVa DigiFrame 64x64 LED clock (night, day, rain and a scrolling message) redrawn from its firmware, and VoiceCommander: speech, recognition and the command it sends
 - Visitor counter in the footer: one Firestore document (`stats/views`), rules in `firestore.rules`; each browser
   is counted once, nothing about the visitor is stored. Deploy the rules with `firebase deploy --only firestore:rules`
 - The same data builds the website and the CV PDFs

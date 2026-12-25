@@ -141,18 +141,68 @@
       "title": "SoVa DigiFrame",
       "kind": "personal",
       "url": "https://github.com/IvanRuzavin/SoVa_DigiFrame",
-      "desc": "64x64 LED matrix clock on a Renesas EK-RA8D2 with Zephyr: four HUB75 panels on one Matrix RGB Click, weather and the real moon phase, controlled over Wi-Fi from Telegram and my SoVa Android app.",
+      "desc": "64x64 LED matrix clock on a Renesas EK-RA8D2 with Zephyr, using both cores: the Cortex-M85 drives four HUB75 panels through one Matrix RGB Click, the Cortex-M33 runs the Wi-Fi (weather, Telegram, my SoVa Android app), and they talk over IPC in shared memory.",
       "tags": [
         "C",
         "Zephyr",
         "RA8D2",
+        "dual-core",
         "Wi-Fi",
         "Kotlin"
       ],
       "cv": false,
       "anim": "digiframe",
       "mono": "64x64",
-      "cvDesc": "64x64 LED matrix clock on a Renesas EK-RA8D2 with Zephyr: four HUB75 panels, weather and moon phase, controlled over Wi-Fi from Telegram and my SoVa Android app."
+      "cvDesc": "64x64 LED matrix clock on a dual-core Renesas EK-RA8D2 with Zephyr: display on the Cortex-M85, Wi-Fi on the Cortex-M33 over IPC; weather and moon phase, controlled from Telegram and my SoVa Android app."
+    },
+    {
+      "key": "voice",
+      "title": "VoiceCommander",
+      "kind": "personal",
+      "url": "https://github.com/IvanRuzavin/VoiceCommander",
+      "desc": "Offline Russian voice assistant on a Renesas RA8M1. A small neural network, trained on synthetic and real speech, listens on the Cortex-M85 (14 ms per inference with Helium), answers aloud through the audio codec and controls my DigiFrame over Wi-Fi.",
+      "tags": [
+        "C",
+        "RA8M1",
+        "TinyML",
+        "Helium",
+        "PyTorch",
+        "Wi-Fi"
+      ],
+      "cv": false,
+      "anim": "voice",
+      "mono": "Эй, Сова!"
+    },
+    {
+      "key": "zephyr",
+      "title": "Clickable Zephyr",
+      "kind": "personal",
+      "url": "https://github.com/IvanRuzavin/Clickable_Zephyr",
+      "desc": "MikroE Click boards on Zephyr RTOS with the existing mikroSDK click libraries, unmodified: a thin compatibility layer over the Zephyr drivers, and definitions for 80 mikroBUS boards generated from mikroSDK. Includes an 11-lesson Zephyr course.",
+      "tags": [
+        "C",
+        "Zephyr",
+        "devicetree",
+        "mikroSDK",
+        "Python"
+      ],
+      "cv": false,
+      "mono": "Zephyr"
+    },
+    {
+      "key": "sova",
+      "title": "SoVa App",
+      "kind": "personal",
+      "url": "https://github.com/IvanRuzavin/SoVa_Mobile_App",
+      "desc": "Private Android app for two: realtime chat, a shared shopping list with price history, sport and nutrition tracking from Health Connect, and a remote control for the DigiFrame.",
+      "tags": [
+        "Kotlin",
+        "Jetpack Compose",
+        "Firebase",
+        "Health Connect"
+      ],
+      "cv": false,
+      "mono": "SoVa"
     },
     {
       "key": "graphics",
@@ -430,12 +480,14 @@
         "mikrosdk",
         "smartwatch",
         "adi",
-        "digiframe"
+        "digiframe",
+        "voice"
       ],
       "UART": [
         "mikrosdk",
         "rusty",
-        "digiframe"
+        "digiframe",
+        "voice"
       ],
       "SPI": [
         "mikrosdk",
@@ -446,7 +498,8 @@
       "I2C": [
         "mikrosdk",
         "smartwatch",
-        "adi"
+        "adi",
+        "voice"
       ],
       "ADC": [
         "mikrosdk"
@@ -474,10 +527,12 @@
       ],
       "CMAKE": [
         "core",
-        "rusty"
+        "rusty",
+        "digiframe"
       ],
       "CI": [
-        "core"
+        "core",
+        "digiframe"
       ],
       "SQL": [
         "core",
@@ -485,7 +540,8 @@
       ],
       "RTOS": [
         "mikrosdk",
-        "digiframe"
+        "digiframe",
+        "zephyr"
       ],
       "LINUX": [
         "vision"
@@ -494,32 +550,36 @@
         "mikrosdk",
         "core",
         "smartwatch",
-        "digiframe"
+        "digiframe",
+        "voice",
+        "zephyr"
       ],
       "RUST": [
         "rusty"
       ],
       "PYTHON": [
         "vision",
-        "core"
+        "core",
+        "voice",
+        "zephyr"
       ]
     }
   },
   "vendorFamilies": {
-    "stm": "STM32 C0, F0–F7, G0/G4, H5, H7, L0–L4",
+    "stm": "STM32 C0, F0–F7, G0/G4, H5, H7, L0–L5, U0/U3/U5, WL",
     "renesas": "RA0–RA8, RX, RL78",
     "microchip": "PIC10–18, PIC24, dsPIC30/33, PIC32MX/MZ, PIC32C/CX, AVR, ATSAM",
-    "nxp": "Kinetis K/KL/KE/KV/KW, K32L, MCX, LPC",
+    "nxp": "Kinetis K/KL/KE/KM/KV/KW, K32L, MCX A/C, LPC",
     "infineon": "PSoC 4, FM0/FM3/FM4, XMC1, XMC4",
-    "silabs": "EFM32 Gecko, EFR32 BG/FG/MG/SG/ZG, BGM/MGM modules",
-    "gigadevice": "GD32 C/E/F/G/H/L/W series, GD32VF RISC-V",
+    "silabs": "EFM32 Gecko, EFR32 BG/FG/MG/SG/ZG, SiMG301/SiBG301, BGM/MGM/FGM/ZGM/WGM modules",
+    "gigadevice": "GD32 A/C/E/F/G/H/L/M/W series, GD32VF RISC-V",
     "nuvoton": "M0–M55 series, MINI, Nano, NUC",
-    "holtek": "HT32F0–F6, HT32L5–L6, HT50F/L",
-    "toshiba": "TMPM3, TMPM4K, TMPM4L",
-    "arterytek": "AT32F4xx, AT32F0/L0, AT32A4, AT32M4, AT32WB",
-    "abov": "A31C/G/L/M/S/T, A33G/M, A34G/L/M",
-    "mindmotion": "MM32F, MM32L, MM32P, MM32W, MM32SPIN",
-    "geehy": "APM32F0/F1/F4, APM32E, APM32A, APM32M",
+    "holtek": "HT32F0–F7, HT32L5–L6, HT50F/L",
+    "toshiba": "TMPM0, TMPM3, TMPM4",
+    "arterytek": "AT32F4xx, AT32F6xx, AT32F0/L0, AT32A4, AT32M4, AT32WB",
+    "abov": "A31C/G/L/M/R/S/T, A33G/M, A34G/L/M, AC30M/AC33M",
+    "mindmotion": "MM32F, MM32G, MM32L, MM32P, MM32W, MM32SPIN",
+    "geehy": "APM32F0/F1/F4, APM32E/A/M/S, G32F, G32M",
     "hdsc": "HC32F0–F4, HC32L0–L1, HC32M1",
     "ti": "TM4C123/129, MSPM0 L/C/G, MSP432",
     "cmsemicon": "CMS32C/F/L/M, BAT32A/G/W",
