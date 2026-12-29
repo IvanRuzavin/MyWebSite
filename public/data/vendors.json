@@ -1,29 +1,29 @@
 {
- "generated": "2026-12-28",
- "total": 13340,
+ "generated": "2026-12-29",
+ "total": 15849,
  "vendors": [
-  {
-   "key": "microchip",
-   "name": "Microchip",
-   "mcus": 2271,
-   "logo": true
-  },
   {
    "key": "infineon",
    "name": "Infineon",
-   "mcus": 1832,
+   "mcus": 2624,
    "logo": true
   },
   {
-   "key": "stm",
-   "name": "STMicro",
-   "mcus": 1463,
+   "key": "microchip",
+   "name": "Microchip",
+   "mcus": 2547,
    "logo": true
   },
   {
    "key": "nxp",
    "name": "NXP",
-   "mcus": 1412,
+   "mcus": 2031,
+   "logo": true
+  },
+  {
+   "key": "stm",
+   "name": "STMicro",
+   "mcus": 1809,
    "logo": true
   },
   {
@@ -35,19 +35,19 @@
   {
    "key": "renesas",
    "name": "Renesas",
-   "mcus": 1103,
+   "mcus": 1212,
    "logo": true
   },
   {
    "key": "nuvoton",
    "name": "Nuvoton",
-   "mcus": 904,
+   "mcus": 981,
    "logo": true
   },
   {
    "key": "gigadevice",
    "name": "GigaDevice",
-   "mcus": 856,
+   "mcus": 937,
    "logo": true
   },
   {
@@ -69,6 +69,12 @@
    "logo": true
   },
   {
+   "key": "ti",
+   "name": "TI",
+   "mcus": 231,
+   "logo": true
+  },
+  {
    "key": "abov",
    "name": "ABOV",
    "mcus": 228,
@@ -77,25 +83,19 @@
   {
    "key": "mindmotion",
    "name": "MindMotion",
-   "mcus": 193,
+   "mcus": 207,
    "logo": true
   },
   {
    "key": "geehy",
    "name": "Geehy",
-   "mcus": 182,
+   "mcus": 196,
    "logo": true
   },
   {
    "key": "hdsc",
    "name": "HDSC",
-   "mcus": 137,
-   "logo": true
-  },
-  {
-   "key": "ti",
-   "name": "TI",
-   "mcus": 123,
+   "mcus": 165,
    "logo": true
   },
   {
@@ -107,7 +107,7 @@
   {
    "key": "sonix",
    "name": "Sonix",
-   "mcus": 87,
+   "mcus": 107,
    "logo": true
   },
   {
@@ -117,15 +117,15 @@
    "logo": true
   },
   {
-   "key": "espressif",
-   "name": "Espressif",
-   "mcus": 25,
+   "key": "adi",
+   "name": "Analog Devices",
+   "mcus": 26,
    "logo": true
   },
   {
-   "key": "adi",
-   "name": "Analog Devices",
-   "mcus": 1,
+   "key": "espressif",
+   "name": "Espressif",
+   "mcus": 25,
    "logo": true
   },
   {
@@ -139,7 +139,7 @@
   {
    "key": "ARM",
    "label": "Arm Cortex-M",
-   "mcus": 10951
+   "mcus": 13460
   },
   {
    "key": "RISCV",
