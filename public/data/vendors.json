@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-29",
- "total": 15849,
+ "generated": "2026-12-30",
+ "total": 15853,
  "vendors": [
   {
    "key": "infineon",
@@ -35,7 +35,7 @@
   {
    "key": "renesas",
    "name": "Renesas",
-   "mcus": 1212,
+   "mcus": 1216,
    "logo": true
   },
   {
@@ -139,7 +139,7 @@
   {
    "key": "ARM",
    "label": "Arm Cortex-M",
-   "mcus": 13460
+   "mcus": 13464
   },
   {
    "key": "RISCV",
